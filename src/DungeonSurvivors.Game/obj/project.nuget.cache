@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "F01pvyUdTig=",
+  "success": true,
+  "projectFilePath": "P:\\repos\\dungeon-survivors\\src\\DungeonSurvivors.Game\\DungeonSurvivors.Game.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\gneba\\.nuget\\packages\\raylib-cs\\8.0.0\\raylib-cs.8.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

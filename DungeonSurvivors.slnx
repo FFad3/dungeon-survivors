@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DungeonSurvivors.Engine.Raylib/DungeonSurvivors.Engine.Raylib.csproj" />
+    <Project Path="src/DungeonSurvivors.Engine/DungeonSurvivors.Engine.csproj" />
+    <Project Path="src/DungeonSurvivors.Game/DungeonSurvivors.Game.csproj" />
+  </Folder>
+</Solution>
