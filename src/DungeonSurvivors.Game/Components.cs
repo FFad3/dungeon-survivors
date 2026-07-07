@@ -25,6 +25,11 @@ public struct MoveSpeed
     public float Value;
 }
 
+public struct Collider2D
+{
+    public float Radius;
+}
+
 #endregion
 
 #region Tags

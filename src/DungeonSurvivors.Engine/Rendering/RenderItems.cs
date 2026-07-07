@@ -23,6 +23,24 @@ public static class RenderItems
         );
     }
 
+    public static RenderItem Circle(
+        Vector2 position,
+        float radius,
+        Color color,
+        int layer = 0)
+    {
+        return new RenderItem(
+            type: RenderItemType.Circle,
+            layer: layer,
+            position: position,
+            size: new Vector2(radius, radius),
+            textureKey: default,
+            color: color,
+            text: null,
+            fontSize: 0
+        );
+    }
+
     public static RenderItem Sprite(
         TextureKey textureKey,
         Vector2 position,

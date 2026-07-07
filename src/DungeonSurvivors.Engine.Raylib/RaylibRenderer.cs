@@ -30,6 +30,10 @@ public class RaylibRenderer(RaylibRenderOptions options) : IRenderer
                 DrawRectangle(item);
                 break;
 
+            case RenderItemType.Circle:
+                DrawCircle(item);
+                break;
+
             case RenderItemType.Sprite:
                 // później TextureKey -> Texture2D
                 break;
@@ -52,6 +56,16 @@ public class RaylibRenderer(RaylibRenderOptions options) : IRenderer
         );
     }
     
+    private static void DrawCircle(RenderItem item)
+    {
+        Raylib_cs.Raylib.DrawCircleLines(
+            (int)item.Position.X,
+            (int)item.Position.Y,
+            item.Size.X,
+            ToRaylibColor(item.Color)
+        );
+    }
+
     private static void DrawText(RenderItem item)
     {
         if (item.Text is null)
