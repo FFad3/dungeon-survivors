@@ -23,6 +23,7 @@ public static class EntityFactory
             .With(new MoveSpeed { Value = 120f })
             .With(new Transform2D { Position = position })
             .With(new Collider2D { Radius = BodyRadius })
+            .With(new CollisionMask { Layer = CollisionLayers.Player, Reports = CollisionLayers.Enemy })
             .With(new Rectangle2D { Size = BodySize, Color = Color.Blue, Layer = 0 })
             .Instance;
 
@@ -34,6 +35,7 @@ public static class EntityFactory
             .With(new MoveSpeed { Value = speed })
             .With(new Transform2D { Position = position })
             .With(new Collider2D { Radius = BodyRadius })
+            .With(new CollisionMask { Layer = CollisionLayers.Enemy, Reports = CollisionLayers.Player })
             .With(new Rectangle2D { Size = BodySize, Color = Color.Red, Layer = 0 })
             .Instance;
 }

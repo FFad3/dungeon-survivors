@@ -62,6 +62,18 @@ public sealed class World
             );
     }
 
+    #region Fast access
+
+    /// Contiguous view over every entity that has <typeparamref name="T"/> — iterate this
+    /// instead of Query when you want dense, allocation-free access to one component.
+    public ComponentView<T> View<T>() where T : struct => _componentManager.View<T>();
+
+    /// A reusable handle to <typeparamref name="T"/>'s storage, resolved once, for cheap
+    /// per-entity <c>Has</c>/<c>Get</c> inside a loop.
+    public ComponentLookup<T> Lookup<T>() where T : struct => _componentManager.Lookup<T>();
+
+    #endregion
+
     #region Events
 
     public void Emit<T>(T @event)

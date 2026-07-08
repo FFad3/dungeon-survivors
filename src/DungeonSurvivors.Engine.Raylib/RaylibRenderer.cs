@@ -103,7 +103,7 @@ public class RaylibRenderer(RaylibRenderOptions options) : IRenderer
 
     private static void DrawRectangleOutline(in RectangleOutlineRenderItem item)
     {
-        var topLeft = item.Center - item.Size;
+        var topLeft = item.Center - item.Size / 2f;
         var rectangle = new Rectangle(topLeft, item.Size);
 
         Raylib_cs.Raylib.DrawRectangleLinesEx(

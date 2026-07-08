@@ -40,6 +40,18 @@ internal class ComponentManager
             _storages.Remove(storage.GetType());
     }
 
+    /// Contiguous view over a component's dense arrays — the fast path for iterating
+    /// every entity that has <typeparamref name="T"/> without per-entity lookups.
+    public ComponentView<T> View<T>() where T : struct
+        => TryStorage<T>(out var storage) ? storage.View() : default;
+
+    /// A reusable handle to <typeparamref name="T"/>'s storage for cheap random access.
+    public ComponentLookup<T> Lookup<T>() where T : struct
+    {
+        TryStorage<T>(out var storage);
+        return new ComponentLookup<T>(storage);
+    }
+
     public void RemoveAll(Entity entity)
     {
         foreach (var (_, storage) in _storages)

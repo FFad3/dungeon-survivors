@@ -7,6 +7,7 @@ using DungeonSurvivors.Game.Entities;
 using DungeonSurvivors.Game.Systems.Rendering.Debug;
 using DungeonSurvivors.Game.Systems.Rendering.Entities;
 using DungeonSurvivors.Game.Systems.Updates;
+using DungeonSurvivors.Game.Systems.Updates.Collision;
 
 namespace DungeonSurvivors.Game.Scenes;
 
@@ -20,19 +21,32 @@ public class MainScene : Scene
     {
         EntityFactory.CreatePlayer(_world, Vector2.Zero);
 
+        // Shared collision state: filled by the update pipeline, read by the debug overlay.
+        var collisions = new CollisionBuffer();
+        var grid = new FlatSpatialGrid();
+
         RegisterSystem(new RectangleRenderSystem());
-        RegisterSystem(new ColliderRenderSystem());
         RegisterSystem(new TransformRenderSystem());
         RegisterSystem(new VelocityRenderSystem());
-
+        // Draws collider outlines + grid + contacts + HUD together.
+        RegisterSystem(new CollisionDebugRenderSystem(collisions, grid));
         //Order matters
         RegisterSystem(new EnemySpawnSystem());
         //Direction calculation
         RegisterSystem(new EnemyTargetingSystem());
-        
+
         RegisterSystem(new MoveInputSystem());
-        //RegisterSystem(new VelocitySystem());
-        RegisterSystem(new CollisionSystem());
+        RegisterSystem(new VelocitySystem());
+
+        // Collision pipeline: detection fills the shared buffer + emits CollisionEvents,
+        // resolution pushes the overlapping pairs apart. Both share one buffer instance.
+        RegisterSystem(new CollisionDetectionSystem(collisions, grid));
+        RegisterSystem(new CollisionResolutionSystem(collisions));
+
+        // Make this frame's CollisionEvents visible. Everything registered below this
+        // line can read world.Events<CollisionEvent>() and react to collisions.
+        RegisterSystem(new CommitEventsSystem());
+        // e.g. RegisterSystem(new PortalSystem());  // uses world.Match<PlayerTag, PortalTag>
 
         base.OnLoad();
     }
