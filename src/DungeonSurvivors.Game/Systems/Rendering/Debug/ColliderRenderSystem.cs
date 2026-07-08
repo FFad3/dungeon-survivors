@@ -1,6 +1,7 @@
 using System.Drawing;
 using DungeonSurvivors.Engine.ECS;
 using DungeonSurvivors.Engine.Rendering;
+using DungeonSurvivors.Engine.Rendering.RenderItems;
 using DungeonSurvivors.Engine.Systems;
 
 namespace DungeonSurvivors.Game.Systems.Rendering.Debug;
@@ -11,7 +12,6 @@ namespace DungeonSurvivors.Game.Systems.Rendering.Debug;
 /// </summary>
 public sealed class ColliderRenderSystem : IRenderSystem
 {
-    private const int GizmoLayer = 100;
     private static readonly Color GizmoColor = Color.Lime;
 
     public void BuildRenderFrame(World world, IFrame frame)
@@ -21,12 +21,15 @@ public sealed class ColliderRenderSystem : IRenderSystem
             ref var transform = ref world.Get<Transform2D>(entity);
             ref var collider = ref world.Get<Collider2D>(entity);
 
-            frame.Add(RenderItems.Circle(
-                position: transform.Position,
-                radius: collider.Radius,
-                color: GizmoColor,
-                layer: GizmoLayer
-            ));
+            frame.Add(
+                new CircleOutlineRenderItem(
+                    transform.Position,
+                    collider.Radius,
+                    1f,
+                    GizmoColor
+                ),
+                RenderLayers.Debug
+            );
         });
     }
 }

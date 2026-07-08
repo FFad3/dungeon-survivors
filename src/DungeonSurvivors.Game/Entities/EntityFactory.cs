@@ -18,7 +18,7 @@ public static class EntityFactory
     public static Entity CreatePlayer(World world, Vector2 position) =>
         world.NewEntity()
             .With(new PlayerTag())
-            .With(new MoveInput2D { Direction = Vector2.UnitY })
+            .With(new MoveInput2D())
             .With(new Velocity2D())
             .With(new MoveSpeed { Value = 120f })
             .With(new Transform2D { Position = position })

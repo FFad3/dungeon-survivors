@@ -43,7 +43,7 @@ public sealed class RaylibGameHost
                 game.Update(deltaTime);
                 _frame.Clear();
                 game.BuildRenderFrame(_frame);
-                _frame.SortByLayer();
+                _frame.FinalizeForRendering();
                 _renderer.Render(_frame);
             }
 

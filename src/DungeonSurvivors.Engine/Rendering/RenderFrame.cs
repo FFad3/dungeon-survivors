@@ -1,35 +1,41 @@
-﻿using System.Runtime.InteropServices;
-using DungeonSurvivors.Engine.Cameras;
+﻿using DungeonSurvivors.Engine.Cameras;
+using DungeonSurvivors.Engine.Rendering.RenderItems;
 
 namespace DungeonSurvivors.Engine.Rendering;
 
 public interface IFrame
 {
     Camera2D Camera { get; set; }
-    ReadOnlySpan<RenderItem> Items();
-    void Add(RenderItem item);
+    ReadOnlySpan<RenderCommandRef> Order { get; }
+    void Add<T>(T item, int layer) where T : struct, IRenderItem;
+    ref readonly T Get<T>(in RenderCommandRef commandRef) where T : struct, IRenderItem;
 }
 
 public sealed class RenderFrame : IFrame
 {
-    private readonly List<RenderItem> _items = new();
+    private readonly RenderQueue _renderQueue = new();
+
     public Camera2D Camera { get; set; }
 
-    public ReadOnlySpan<RenderItem> Items() => CollectionsMarshal.AsSpan(_items);
+    public ReadOnlySpan<RenderCommandRef> Order => _renderQueue.OrderSpan;
 
-    public void Add(RenderItem item)
+    public void Add<T>(T item, int layer)
+        where T : struct, IRenderItem
     {
-        _items.Add(item);
+        _renderQueue.Add(item, layer);
+    }
+
+    public ref readonly T Get<T>(in RenderCommandRef commandRef) where T : struct, IRenderItem =>
+        ref _renderQueue.Get<T>(commandRef);
+
+    public void FinalizeForRendering()
+    {
+        _renderQueue.FinalizeForRendering();
     }
 
     public void Clear()
     {
-        _items.Clear();
+        _renderQueue.Clear();
         Camera = default;
-    }
-
-    public void SortByLayer()
-    {
-        _items.Sort(static (a, b) => a.Layer.CompareTo(b.Layer));
     }
 }

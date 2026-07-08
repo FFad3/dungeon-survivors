@@ -4,8 +4,8 @@ using DungeonSurvivors.Engine.Games.Scenes;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Game.Entities;
-using DungeonSurvivors.Game.Systems.Rendering;
 using DungeonSurvivors.Game.Systems.Rendering.Debug;
+using DungeonSurvivors.Game.Systems.Rendering.Entities;
 using DungeonSurvivors.Game.Systems.Updates;
 
 namespace DungeonSurvivors.Game.Scenes;
@@ -22,12 +22,16 @@ public class MainScene : Scene
 
         RegisterSystem(new RectangleRenderSystem());
         RegisterSystem(new ColliderRenderSystem());
+        RegisterSystem(new TransformRenderSystem());
+        RegisterSystem(new VelocityRenderSystem());
 
         //Order matters
         RegisterSystem(new EnemySpawnSystem());
+        //Direction calculation
         RegisterSystem(new EnemyTargetingSystem());
+        
         RegisterSystem(new MoveInputSystem());
-        RegisterSystem(new VelocitySystem());
+        //RegisterSystem(new VelocitySystem());
         RegisterSystem(new CollisionSystem());
 
         base.OnLoad();
@@ -44,7 +48,6 @@ public class MainScene : Scene
 
     public override void Update(float deltaTime)
     {
-        Console.WriteLine(deltaTime);
         foreach (var system in _systems)
             system.Update(_world, deltaTime);
 
