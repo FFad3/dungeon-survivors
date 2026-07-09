@@ -22,7 +22,7 @@ public sealed class EnemySpawnSystem : IUpdateSystem
 
     private bool _spawned;
 // NIE WKURWIAJ SIE JAK COS :D WIEM ZE TO GOWNO ALE ZAMOCKOWANE ZEBY ZOBACZYC JAK COLLIDERY DZIALAJA XD
-    public void Update(World world, float deltaTime)
+    public void Update(World world, in UpdateContext context)
     {
         if (_spawned)
             return;

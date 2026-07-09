@@ -8,8 +8,10 @@ namespace DungeonSurvivors.Game.Systems.Updates;
 /// </summary>
 public class VelocitySystem : IUpdateSystem
 {
-    public void Update(World world, float deltaTime)
+    public void Update(World world, in UpdateContext context)
     {
+        var deltaTime = context.DeltaTime;
+
         world.ForEach<Transform2D, Velocity2D>(entity =>
         {
             ref var transform = ref world.Get<Transform2D>(entity);

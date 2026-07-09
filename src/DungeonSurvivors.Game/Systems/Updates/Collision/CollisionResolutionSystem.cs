@@ -25,7 +25,7 @@ public sealed class CollisionResolutionSystem : IUpdateSystem
 
     public CollisionResolutionSystem(CollisionBuffer buffer) => _buffer = buffer;
 
-    public void Update(World world, float deltaTime)
+    public void Update(World world, in UpdateContext context)
     {
         Solve();
         Scatter(world);

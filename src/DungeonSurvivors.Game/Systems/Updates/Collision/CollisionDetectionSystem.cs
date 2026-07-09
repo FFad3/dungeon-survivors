@@ -35,7 +35,7 @@ public sealed class CollisionDetectionSystem : IUpdateSystem
         _grid = grid;
     }
 
-    public void Update(World world, float deltaTime)
+    public void Update(World world, in UpdateContext context)
     {
         _buffer.Clear();
         Gather(world);
