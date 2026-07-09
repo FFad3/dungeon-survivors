@@ -1,8 +1,8 @@
-﻿using DungeonSurvivors.Engine.ECS;
+using DungeonSurvivors.Engine.ECS;
 
 namespace DungeonSurvivors.Engine.Systems;
 
 public interface IUpdateSystem
 {
-    void Update(World world, float deltaTime);
+    void Update(World world, in UpdateContext context);
 }

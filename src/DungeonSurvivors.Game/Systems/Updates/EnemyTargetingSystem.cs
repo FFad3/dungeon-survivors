@@ -12,7 +12,7 @@ public class EnemyTargetingSystem : IUpdateSystem
 {
     private const float MinDistanceSquared = 0.0001f;
 
-    public void Update(World world, float deltaTime)
+    public void Update(World world, in UpdateContext context)
     {
         var player = GetFirstPlayer(world);
 
@@ -60,7 +60,7 @@ public class WalkingAroundSystem : IUpdateSystem
 {
     private const float MinDistanceSquared = 0.0001f;
 
-    public void Update(World world, float deltaTime)
+    public void Update(World world, in UpdateContext context)
     {
         var player = GetFirstPlayer(world);
 

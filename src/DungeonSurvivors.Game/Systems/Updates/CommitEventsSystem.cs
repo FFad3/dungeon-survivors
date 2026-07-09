@@ -12,5 +12,5 @@ namespace DungeonSurvivors.Game.Systems.Updates;
 /// </summary>
 public sealed class CommitEventsSystem : IUpdateSystem
 {
-    public void Update(World world, float deltaTime) => world.CommitEvents();
+    public void Update(World world, in UpdateContext context) => world.CommitEvents();
 }

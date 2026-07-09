@@ -1,6 +1,8 @@
 using System.Numerics;
 using DungeonSurvivors.Engine.ECS;
 using DungeonSurvivors.Engine.Games.Scenes;
+using DungeonSurvivors.Engine.Input;
+using DungeonSurvivors.Engine.Raylib;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Game.Entities;
@@ -16,6 +18,7 @@ public class MainScene : Scene
     private readonly World _world = new();
     private readonly List<IRenderSystem> _renderers = [];
     private readonly List<IUpdateSystem> _systems = [];
+    private readonly IInput _input = new RaylibInput();
 
     protected override void OnLoad()
     {
@@ -30,11 +33,14 @@ public class MainScene : Scene
         RegisterSystem(new VelocityRenderSystem());
         // Draws collider outlines + grid + contacts + HUD together.
         RegisterSystem(new CollisionDebugRenderSystem(collisions, grid));
+
         //Order matters
         RegisterSystem(new EnemySpawnSystem());
         //Direction calculation
         RegisterSystem(new EnemyTargetingSystem());
 
+        // Translates input actions into the player's MoveInput2D; must precede MoveInputSystem.
+        RegisterSystem(new PlayerInputSystem());
         RegisterSystem(new MoveInputSystem());
         RegisterSystem(new VelocitySystem());
 
@@ -62,8 +68,11 @@ public class MainScene : Scene
 
     public override void Update(float deltaTime)
     {
+        _input.NewFrame();
+        var context = new UpdateContext(deltaTime, _input);
+
         foreach (var system in _systems)
-            system.Update(_world, deltaTime);
+            system.Update(_world, in context);
 
         base.Update(deltaTime);
     }

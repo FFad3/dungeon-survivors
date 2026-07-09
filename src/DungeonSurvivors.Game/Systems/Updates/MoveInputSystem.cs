@@ -9,7 +9,7 @@ namespace DungeonSurvivors.Game.Systems.Updates;
 /// </summary>
 public class MoveInputSystem : IUpdateSystem
 {
-    public void Update(World world, float deltaTime)
+    public void Update(World world, in UpdateContext context)
     {
         world.ForEach<MoveInput2D, MoveSpeed, Velocity2D>(entity =>
         {
