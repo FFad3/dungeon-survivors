@@ -5,6 +5,7 @@ using Raylib_cs;
 
 namespace DungeonSurvivors.Engine.Raylib;
 
+[Obsolete]
 public class RaylibRenderer(RaylibRenderOptions options) : IRenderer
 {
     public void Render(IFrame renderFrame)

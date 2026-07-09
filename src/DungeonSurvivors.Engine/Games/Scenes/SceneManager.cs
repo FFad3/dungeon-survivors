@@ -2,6 +2,7 @@
 
 namespace DungeonSurvivors.Engine.Games.Scenes;
 
+[Obsolete]
 public sealed class SceneManager : ISceneNavigator
 {
     private IScene? _current;

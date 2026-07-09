@@ -2,6 +2,7 @@
 
 namespace DungeonSurvivors.Engine.Games.Scenes;
 
+[Obsolete]
 public interface IScene
 {
     void Load(SceneContext context);
@@ -9,7 +10,7 @@ public interface IScene
     void Update(float deltaTime);
     void BuildRenderFrame(IFrame frame);
 }
-
+[Obsolete]
 public abstract class Scene : IScene
 {
     protected SceneContext Context { get; private set; } = null!;

@@ -1,5 +1,5 @@
 ﻿namespace DungeonSurvivors.Engine.Games.Scenes;
-
+[Obsolete]
 public sealed class SceneContext
 {
     private readonly ISceneNavigator _navigator;

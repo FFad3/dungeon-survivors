@@ -3,6 +3,7 @@ using DungeonSurvivors.Engine.Rendering;
 
 namespace DungeonSurvivors.Engine.Games;
 
+[Obsolete]
 public abstract class GameBase : IGame
 {
     private readonly SceneManager _scenes = new();

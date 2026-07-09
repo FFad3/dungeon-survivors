@@ -2,6 +2,7 @@
 
 namespace DungeonSurvivors.Engine.Games;
 
+[Obsolete]
 public interface IGame
 {
     void Load();
