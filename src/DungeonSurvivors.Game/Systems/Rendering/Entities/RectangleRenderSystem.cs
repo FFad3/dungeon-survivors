@@ -1,9 +1,7 @@
-using System.Drawing;
 using DungeonSurvivors.Engine.ECS;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.RenderItems;
 using DungeonSurvivors.Engine.Systems;
-using DungeonSurvivors.Game.Systems.Rendering.Debug;
 
 namespace DungeonSurvivors.Game.Systems.Rendering.Entities;
 
@@ -21,9 +19,11 @@ public sealed class RectangleRenderSystem : IRenderSystem
                 (
                     transform.Position,
                     rectangle.Size,
-                    Color.Red
+                    rectangle.Color
                 ),
-                RenderLayers.Entities
+                RenderLayer.Entities,
+                // Y-sort within the Entities layer: lower on screen draws on top.
+                depth: transform.Position.Y
             );
         });
     }

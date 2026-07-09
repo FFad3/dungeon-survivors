@@ -52,7 +52,7 @@ public sealed class CollisionDebugRenderSystem : IRenderSystem
         foreach (var body in _buffer.Bodies)
             frame.Add(
                 new CircleOutlineRenderItem(body.Position, body.Radius, 1f, ColliderColor),
-                RenderLayers.Debug);
+                RenderLayer.Debug);
     }
 
     /// One outlined square per occupied cell, with the number of bodies it holds.
@@ -65,12 +65,12 @@ public sealed class CollisionDebugRenderSystem : IRenderSystem
 
             frame.Add(
                 new RectangleOutlineRenderItem(center, new Vector2(size, size), 1f, CellColor),
-                RenderLayers.Debug);
+                RenderLayer.Debug);
 
             var count = _grid.BodiesInCell(cell).Length;
             frame.Add(
                 new TextRenderItem(count.ToString(), new Vector2(x + 3f, y + 2f), 12, CountColor),
-                RenderLayers.Debug);
+                RenderLayer.Debug);
         }
     }
 
@@ -81,7 +81,7 @@ public sealed class CollisionDebugRenderSystem : IRenderSystem
         foreach (var pair in _buffer.Pairs)
             frame.Add(
                 new LineRenderItem(bodies[pair.A].Position, bodies[pair.B].Position, 2f, ContactColor),
-                RenderLayers.Debug);
+                RenderLayer.Debug);
     }
 
     /// Readout of the frame's work: bodies, occupied cells, checks vs brute-force, contacts.
@@ -96,7 +96,7 @@ public sealed class CollisionDebugRenderSystem : IRenderSystem
         var line2 = $"checks {_buffer.Checks}  vs brute-force {bruteForce}";
 
         var (ox, oy) = _grid.WorldOrigin;
-        frame.Add(new TextRenderItem(line1, new Vector2(ox, oy - 42f), 16, HudColor), RenderLayers.Debug);
-        frame.Add(new TextRenderItem(line2, new Vector2(ox, oy - 22f), 16, HudColor), RenderLayers.Debug);
+        frame.Add(new TextRenderItem(line1, new Vector2(ox, oy - 42f), 16, HudColor), RenderLayer.Debug);
+        frame.Add(new TextRenderItem(line2, new Vector2(ox, oy - 22f), 16, HudColor), RenderLayer.Debug);
     }
 }

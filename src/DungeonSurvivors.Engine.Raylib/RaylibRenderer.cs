@@ -13,16 +13,35 @@ public class RaylibRenderer(RaylibRenderOptions options) : IRenderer
         Raylib_cs.Raylib.ClearBackground(options.ClearColor);
 
         var camera = UpdateCamera(renderFrame.Camera);
-        Raylib_cs.Raylib.BeginMode2D(camera);
-
         var order = renderFrame.Order;
+
+        // World items draw under the camera transform, Screen items straight to the
+        // frame. Because the queue is sorted by layer and Screen layers sit at the
+        // top, this is normally a single World→Screen switch; the toggle stays
+        // correct for any interleaving all the same.
+        var cameraActive = false;
 
         for (int i = 0; i < order.Length; i++)
         {
+            var wantsCamera = order[i].Space == RenderSpace.World;
+
+            if (wantsCamera && !cameraActive)
+            {
+                Raylib_cs.Raylib.BeginMode2D(camera);
+                cameraActive = true;
+            }
+            else if (!wantsCamera && cameraActive)
+            {
+                Raylib_cs.Raylib.EndMode2D();
+                cameraActive = false;
+            }
+
             DrawItem(renderFrame, in order[i]);
         }
 
-        Raylib_cs.Raylib.EndMode2D();
+        if (cameraActive)
+            Raylib_cs.Raylib.EndMode2D();
+
         Raylib_cs.Raylib.EndDrawing();
     }
 

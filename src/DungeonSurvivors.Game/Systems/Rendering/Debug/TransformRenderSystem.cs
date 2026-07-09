@@ -26,7 +26,7 @@ public sealed class TransformRenderSystem : IRenderSystem
                     Radius,
                     Color
                 ),
-                RenderLayers.Debug
+                RenderLayer.Debug
             );
         });
     }
@@ -54,7 +54,7 @@ public sealed class VelocityRenderSystem : IRenderSystem
                     Thickness,
                     Color
                 ),
-                RenderLayers.Debug
+                RenderLayer.Debug
             );
         });
     }
