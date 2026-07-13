@@ -1,5 +1,7 @@
 using System.Drawing;
+using DungeonSurvivors.Engine.Input;
 using DungeonSurvivors.Engine.Rendering;
+using DungeonSurvivors.Engine.Scenes;
 using DungeonSurvivors.Engine.Windows;
 
 namespace DungeonSurvivors.Engine.Core;
@@ -13,14 +15,21 @@ public sealed class Engine
 
     private bool _isRunning;
     private readonly EngineTime _time = new();
+    private readonly InputManager _input;
     private readonly RenderFrame _frame = new();
 
-    public Engine(IWindow window, IRenderer renderer, IEngineApplication application, IRenderPipeline renderPipeline)
+    public Engine(
+        IWindow window,
+        IRenderer renderer,
+        IEngineApplication application,
+        IRenderPipeline renderPipeline,
+        IInputProvider inputProvider)
     {
         _window = window;
         _application = application;
         _renderPipeline = renderPipeline;
         _renderer = renderer;
+        _input = new InputManager(inputProvider);
     }
 
     public void Run()
@@ -61,7 +70,8 @@ public sealed class Engine
 
         var ctx = new ApplicationContext()
         {
-            Window = new WindowManager(_window)
+            Window = new WindowManager(_window),
+            Input = _input
         };
 
         _application.Initialize(ctx);
@@ -70,7 +80,11 @@ public sealed class Engine
     private void Tick()
     {
         _time.Update();
-        //.Update(TODO);
+        _input.Update();
+
+        _application.Update(
+            new UpdateContext(_time.DeltaTime, _input.Snapshot));
+
         RenderFrame();
     }
 

@@ -24,7 +24,7 @@ public sealed class EngineTime
 
     public void Reset()
     {
-        _stopwatch.Reset();
+        _stopwatch.Restart();
         DeltaTime = 0;
         TotalTime = 0;
         _previousTime = 0;

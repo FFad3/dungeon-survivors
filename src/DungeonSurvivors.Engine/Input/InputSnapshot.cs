@@ -1,6 +1,13 @@
 namespace DungeonSurvivors.Engine.Input;
 
-//TODO Create abstraction for input allow also for checking the input in proper way
+/// <summary>
+/// Niemutowalny obraz stanu wejścia dla pojedynczej klatki.
+/// </summary>
+/// <remarks>
+/// Snapshot łączy stan bieżącej i poprzedniej klatki, więc odpowiada
+/// na te same pytania co <see cref="IInput"/>, ale jako wartość —
+/// bezpiecznie przekazywana w <see cref="Scenes.UpdateContext"/>.
+/// </remarks>
 public readonly struct InputSnapshot
 {
     private readonly KeyboardState _currentKeyboard;
@@ -29,17 +36,5 @@ public readonly struct InputSnapshot
     {
         return !_currentKeyboard.IsDown(key)
                && _previousKeyboard.IsDown(key);
-    }
-}
-
-public class Key
-{
-}
-
-public class KeyboardState
-{
-    public bool IsDown(Key key)
-    {
-        throw new NotImplementedException();
     }
 }
