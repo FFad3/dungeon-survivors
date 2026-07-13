@@ -1,41 +1,36 @@
-﻿using DungeonSurvivors.Engine.Cameras;
-using DungeonSurvivors.Engine.Rendering.RenderItems;
-
 namespace DungeonSurvivors.Engine.Rendering;
 
-public interface IFrame
+//TODO: Add support for layering and ordering
+public sealed class RenderFrame
 {
-    Camera2D Camera { get; set; }
-    ReadOnlySpan<RenderCommandRef> Order { get; }
-    void Add<T>(T item, int layer) where T : struct, IRenderItem;
-    ref readonly T Get<T>(in RenderCommandRef commandRef) where T : struct, IRenderItem;
-}
+    private readonly List<RenderView> _views = [];
+    private readonly List<RectangleRenderCommand> _rectangles = [];
 
-public sealed class RenderFrame : IFrame
-{
-    private readonly RenderQueue _renderQueue = new();
+    public IReadOnlyList<RenderView> Views => _views;
+    public IReadOnlyList<RectangleRenderCommand> Rectangles => _rectangles;
 
-    public Camera2D Camera { get; set; }
-
-    public ReadOnlySpan<RenderCommandRef> Order => _renderQueue.OrderSpan;
-
-    public void Add<T>(T item, int layer)
-        where T : struct, IRenderItem
+    public void SetMainView(RenderView view)
     {
-        _renderQueue.Add(item, layer);
+        if (_views.Count == 0)
+        {
+            _views.Add(view);
+        }
+        else
+        {
+            _views[0] = view;
+        }
     }
 
-    public ref readonly T Get<T>(in RenderCommandRef commandRef) where T : struct, IRenderItem =>
-        ref _renderQueue.Get<T>(commandRef);
+    public void AddView(RenderView view) => _views.Add(view);
 
-    public void FinalizeForRendering()
+    public void AddRectangle(RectangleRenderCommand command)
     {
-        _renderQueue.FinalizeForRendering();
+        _rectangles.Add(command);
     }
 
     public void Clear()
     {
-        _renderQueue.Clear();
-        Camera = default;
+        _views.Clear();
+        _rectangles.Clear();
     }
 }

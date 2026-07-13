@@ -1,45 +1,50 @@
-﻿using DungeonSurvivors.Engine.Contracts;
-using DungeonSurvivors.Engine.Games;
-using DungeonSurvivors.Engine.Games.Scenes;
-using DungeonSurvivors.Engine.Raylib;
-using DungeonSurvivors.Game.Scenes;
-using IGame = DungeonSurvivors.Engine.Contracts.IGame;
+﻿using System.Numerics;
+using DungeonSurvivors.Engine;
+using DungeonSurvivors.Engine.Core;
+using DungeonSurvivors.Engine.Platform.Raylib;
+using DungeonSurvivors.Engine.Rendering;
+using DungeonSurvivors.Engine.Scenes;
 
 var game = new Game();
-var host = new RaylibGameHost();
-host.Run(game);
+
+var engine = new Engine
+(
+    new RaylibWindow(),
+    new RaylibRenderer(),
+    game,
+    new DefaultRenderPipeline()
+);
+
+engine.Run();
 
 
-//TODO : Wyjebać to jak poprawię engine
-[Obsolete]
-public class Game : GameBase
+public class Game : EngineApplicationBase
 {
-    protected override IScene CreateInitialScene()
-    {
-        return new MainScene();
-    }
+    protected override Func<IScene> CreateInitialScene() => () => new TestScene();
 }
 
-
-public class GameV2 : IGame
+public sealed class TestScene : IScene
 {
-    public void Initialize()
+    public void Load()
     {
-        throw new NotImplementedException();
+        Console.WriteLine("TestScene loaded");
     }
 
-    public void Update(float deltaTime)
+    public void Update(in UpdateContext context)
     {
-        throw new NotImplementedException();
     }
 
-    public void Render(IRenderer renderer)
+    public void BuildFrame(RenderFrame frame)
     {
-        throw new NotImplementedException();
+        var camera = new Camera2D(Vector2.Zero, 1f);
+        frame.AddView(new RenderView(new Viewport(0, 0, 200, 200), camera, RenderLayer.All));
+        frame.AddView(new RenderView(new Viewport(50, 50, 200, 200), camera, RenderLayer.All));
+        frame.AddView(new RenderView(new Viewport(100, 100, 200, 200), camera, RenderLayer.All));
+        frame.AddRectangle(new RectangleRenderCommand());
     }
 
-    public void Shutdown()
+    public void Unload()
     {
-        throw new NotImplementedException();
+        Console.WriteLine("TestScene unloaded");
     }
 }
