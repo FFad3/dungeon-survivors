@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using DungeonSurvivors.Engine.Rendering;
+using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Windows;
 using Camera2D = DungeonSurvivors.Engine.Rendering.Camera2D;
 using Color = System.Drawing.Color;

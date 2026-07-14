@@ -1,5 +1,6 @@
 using System.Drawing;
 using DungeonSurvivors.Engine.Core;
+using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Windows;
 
 namespace DungeonSurvivors.Engine.Rendering;
