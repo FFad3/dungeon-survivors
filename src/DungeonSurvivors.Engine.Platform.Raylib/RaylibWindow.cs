@@ -1,68 +1,71 @@
-using DungeonSurvivors.Engine.Windows;
+using DungeonSurvivors.Engine.Windowing;
 using Raylib_cs;
 
 namespace DungeonSurvivors.Engine.Platform.Raylib;
 
 public sealed class RaylibWindow : IWindow
 {
-    private bool _isCreated;
+    private bool _closeRequested;
+    private bool _isDisposed;
 
-    private string _title = string.Empty;
-    private int _width;
-    private int _height;
-
-    public string Title => _title;
-
-    public int Width =>
-        _isCreated
-            ? Raylib_cs.Raylib.GetScreenWidth()
-            : _width;
-
-    public int Height =>
-        _isCreated
-            ? Raylib_cs.Raylib.GetScreenHeight()
-            : _height;
-
-    public bool ShouldClose =>
-        _isCreated &&
-        Raylib_cs.Raylib.WindowShouldClose();
-
-    public void Create(WindowOptions options)
+    public RaylibWindow(WindowSettings settings)
     {
-        if (_isCreated)
-        {
-            throw new InvalidOperationException("Window has already been created.");
-        }
-
-        _title = options.Title;
-        _width = options.Width;
-        _height = options.Height;
+        if (string.IsNullOrWhiteSpace(settings.Title))
+            throw new ArgumentException("Window title cannot be empty.", nameof(settings));
 
         Raylib_cs.Raylib.InitWindow(
-            _width,
-            _height,
-            _title);
+            settings.Size.Width,
+            settings.Size.Height,
+            settings.Title);
 
         if (!Raylib_cs.Raylib.IsWindowReady())
-        {
             throw new InvalidOperationException("Raylib failed to create the window.");
-        }
 
-        Raylib_cs.Raylib.SetExitKey(
-            KeyboardKey.Null);
-
-        _isCreated = true;
+        Raylib_cs.Raylib.SetExitKey(KeyboardKey.Null);
     }
 
-    public void Destroy()
+    public WindowSize Size
     {
-        if (!_isCreated)
+        get
+        {
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
+
+            return new WindowSize(
+                Raylib_cs.Raylib.GetScreenWidth(),
+                Raylib_cs.Raylib.GetScreenHeight());
+        }
+    }
+
+    public bool ShouldClose => _closeRequested || !_isDisposed && Raylib_cs.Raylib.WindowShouldClose();
+
+    public void ProcessEvents()
+    {
+        ObjectDisposedException.ThrowIf(_isDisposed, this);
+
+        Raylib_cs.Raylib.PollInputEvents();
+    }
+
+    public void Close()
+    {
+        ObjectDisposedException.ThrowIf(_isDisposed, this);
+
+        _closeRequested = true;
+    }
+
+    public void Dispose()
+    {
+        if (_isDisposed)
         {
             return;
         }
 
-        Raylib_cs.Raylib.CloseWindow();
+        _closeRequested = true;
 
-        _isCreated = false;
+        if (Raylib_cs.Raylib.IsWindowReady())
+        {
+            Raylib_cs.Raylib.CloseWindow();
+        }
+
+        _isDisposed = true;
     }
 }

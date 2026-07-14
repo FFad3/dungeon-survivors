@@ -1,11 +1,8 @@
-namespace DungeonSurvivors.Engine.Windows;
+namespace DungeonSurvivors.Engine.Windowing;
 
-public interface IWindow
+public interface IWindow : IViewport, IDisposable
 {
-    string Title { get; }
-    int Width { get; }
-    int Height { get; }
     bool ShouldClose { get; }
-    void Create(WindowOptions options);
-    void Destroy();
+    void ProcessEvents();
+    void Close();
 }
