@@ -1,50 +1,16 @@
-﻿using System.Numerics;
-using DungeonSurvivors.Engine;
-using DungeonSurvivors.Engine.Core;
-using DungeonSurvivors.Engine.Platform.Raylib;
-using DungeonSurvivors.Engine.Rendering;
+﻿using DungeonSurvivors.Engine;
+using DungeonSurvivors.Engine.Games;
 using DungeonSurvivors.Engine.Scenes;
 
-var game = new Game();
-
-var engine = new Engine
-(
-    new RaylibWindow(),
-    new RaylibRenderer(),
-    game,
-    new DefaultRenderPipeline()
-);
-
-engine.Run();
-
-
-public class Game : EngineApplicationBase
+public class Game : IGame
 {
-    protected override Func<IScene> CreateInitialScene() => () => new TestScene();
-}
-
-public sealed class TestScene : IScene
-{
-    public void Load()
+    public void Configure(IGameBuilder builder)
     {
-        Console.WriteLine("TestScene loaded");
+        throw new NotImplementedException();
     }
 
-    public void Update(in UpdateContext context)
+    public IScene CreateInitialScene()
     {
-    }
-
-    public void BuildFrame(RenderFrame frame)
-    {
-        var camera = new Camera2D(Vector2.Zero, 1f);
-        frame.AddView(new RenderView(new Viewport(0, 0, 200, 200), camera, RenderLayer.All));
-        frame.AddView(new RenderView(new Viewport(50, 50, 200, 200), camera, RenderLayer.All));
-        frame.AddView(new RenderView(new Viewport(100, 100, 200, 200), camera, RenderLayer.All));
-        frame.AddRectangle(new RectangleRenderCommand());
-    }
-
-    public void Unload()
-    {
-        Console.WriteLine("TestScene unloaded");
+        throw new NotImplementedException();
     }
 }
