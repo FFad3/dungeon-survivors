@@ -1,5 +1,5 @@
 using System.Drawing;
-using DungeonSurvivors.Engine.Input;
+using DungeonSurvivors.Engine.Input_Artur;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Scenes;
 using DungeonSurvivors.Engine.Windows;

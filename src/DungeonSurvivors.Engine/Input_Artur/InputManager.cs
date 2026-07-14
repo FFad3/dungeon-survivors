@@ -1,4 +1,4 @@
-namespace DungeonSurvivors.Engine.Input;
+namespace DungeonSurvivors.Engine.Input_Artur;
 
 /// <summary>
 /// Zarządza stanem wejścia między klatkami.

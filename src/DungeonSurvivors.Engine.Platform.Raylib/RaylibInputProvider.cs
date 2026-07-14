@@ -1,4 +1,4 @@
-using DungeonSurvivors.Engine.Input;
+using DungeonSurvivors.Engine.Input_Artur;
 using Raylib_cs;
 
 namespace DungeonSurvivors.Engine.Platform.Raylib;

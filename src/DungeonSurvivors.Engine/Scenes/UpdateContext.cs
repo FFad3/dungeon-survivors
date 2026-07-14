@@ -1,4 +1,4 @@
-using DungeonSurvivors.Engine.Input;
+using DungeonSurvivors.Engine.Input_Artur;
 
 namespace DungeonSurvivors.Engine.Scenes;
 

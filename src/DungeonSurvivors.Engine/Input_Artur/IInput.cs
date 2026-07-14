@@ -1,4 +1,4 @@
-namespace DungeonSurvivors.Engine.Input;
+namespace DungeonSurvivors.Engine.Input_Artur;
 
 /// <summary>
 /// Widok wejścia przeznaczony dla kodu gry.
