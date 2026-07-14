@@ -2,6 +2,7 @@ using System.Diagnostics;
 
 namespace DungeonSurvivors.Engine.Core;
 
+[Obsolete]
 public sealed class EngineTime
 {
     private readonly Stopwatch _stopwatch = Stopwatch.StartNew();
@@ -24,7 +25,7 @@ public sealed class EngineTime
 
     public void Reset()
     {
-        _stopwatch.Restart();
+        _stopwatch.Reset();
         DeltaTime = 0;
         TotalTime = 0;
         _previousTime = 0;
