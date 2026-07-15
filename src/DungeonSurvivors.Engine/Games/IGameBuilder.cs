@@ -1,8 +1,12 @@
-using DungeonSurvivors.Engine.Systems;
+using DungeonSurvivors.Engine.Scenes;
 
 namespace DungeonSurvivors.Engine.Games;
 
 public interface IGameBuilder
 {
-    void RegisterSystem(IGameSystem system);
+    ISceneRegistryBuilder Scenes { get; }
+
+    ISystemRegistryBuilder Systems { get; }
+
+    void UseInitialScene(SceneId sceneId);
 }
