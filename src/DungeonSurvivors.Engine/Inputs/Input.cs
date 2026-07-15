@@ -15,8 +15,21 @@ public class Input : IInput
         _device = device;
     }
 
-    public IInputSnapshot CaptureSnapshot()
+    public IInputSnapshot Capture()
     {
-        throw new NotImplementedException();
+        //TODO:Implement this in proper way
+        return new MockedInputSnapshot();
     }
+
+    public void Dispose()
+    {
+        // TODO release managed resources here
+    }
+}
+
+
+internal sealed class MockedInputSnapshot : IInputSnapshot
+{
+    public IKeyboardSnapshot Keyboard { get; }
+    public IMouseSnapshot Mouse { get; }
 }
