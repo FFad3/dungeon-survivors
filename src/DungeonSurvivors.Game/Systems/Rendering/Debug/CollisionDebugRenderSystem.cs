@@ -2,8 +2,7 @@ using System.Drawing;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using DungeonSurvivors.Engine.ECS;
-using DungeonSurvivors.Engine.Rendering;
-using DungeonSurvivors.Engine.Rendering.RenderItems;
+using DungeonSurvivors.Engine.RenderingOld.RenderItems;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Game.Systems.Updates.Collision;
 

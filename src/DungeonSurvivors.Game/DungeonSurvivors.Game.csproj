@@ -13,4 +13,20 @@
     <ProjectReference Include="..\DungeonSurvivors.Engine\DungeonSurvivors.Engine.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="Systems\**" />
+    <Compile Remove="Scenes\**" />
+    <Compile Remove="Components.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Remove="Systems\**" />
+    <EmbeddedResource Remove="Scenes\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Systems\**" />
+    <None Remove="Scenes\**" />
+  </ItemGroup>
+
 </Project>
