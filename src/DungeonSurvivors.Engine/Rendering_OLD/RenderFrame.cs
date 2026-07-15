@@ -1,4 +1,4 @@
-namespace DungeonSurvivors.Engine.Rendering;
+namespace DungeonSurvivors.Engine.Rendering_OLD;
 
 //TODO: Add support for layering and ordering
 public sealed class RenderFrame

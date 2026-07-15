@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Numerics;
 
-namespace DungeonSurvivors.Engine.Rendering.RenderItems;
+namespace DungeonSurvivors.Engine.RenderingOld.RenderItems;
 
 public struct TextRenderItem(string text, Vector2 position, int fontSize, Color color) : IRenderItem
 {

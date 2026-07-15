@@ -1,4 +1,4 @@
-﻿namespace DungeonSurvivors.Engine.Rendering;
+﻿namespace DungeonSurvivors.Engine.RenderingOld;
 
 public readonly record struct TextureKey(string Key)
 {

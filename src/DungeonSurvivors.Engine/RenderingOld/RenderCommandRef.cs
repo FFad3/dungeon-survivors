@@ -1,4 +1,4 @@
-namespace DungeonSurvivors.Engine.Rendering;
+namespace DungeonSurvivors.Engine.RenderingOld;
 
 public readonly struct RenderCommandRef(Type type, int index, int layer, int sequence)
 {

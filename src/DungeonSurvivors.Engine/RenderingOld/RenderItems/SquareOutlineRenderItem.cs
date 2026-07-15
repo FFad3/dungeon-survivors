@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Numerics;
 
-namespace DungeonSurvivors.Engine.Rendering.RenderItems;
+namespace DungeonSurvivors.Engine.RenderingOld.RenderItems;
 
 public struct SquareOutlineRenderItem(Vector2 center, float size, float thickness, Color color) : IRenderItem
 {

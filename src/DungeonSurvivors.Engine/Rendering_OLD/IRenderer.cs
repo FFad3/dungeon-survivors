@@ -1,9 +1,7 @@
 using System.Drawing;
-using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.Windowing;
-using DungeonSurvivors.Engine.Windows;
 
-namespace DungeonSurvivors.Engine.Rendering;
+namespace DungeonSurvivors.Engine.Rendering_OLD;
 
 public interface IRenderer
 {

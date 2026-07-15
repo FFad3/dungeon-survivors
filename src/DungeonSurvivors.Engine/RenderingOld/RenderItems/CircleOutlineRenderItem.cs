@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Numerics;
 
-namespace DungeonSurvivors.Engine.Rendering.RenderItems;
+namespace DungeonSurvivors.Engine.RenderingOld.RenderItems;
 
 public struct CircleOutlineRenderItem(Vector2 center, float radius, float thickness, Color color) : IRenderItem
 {

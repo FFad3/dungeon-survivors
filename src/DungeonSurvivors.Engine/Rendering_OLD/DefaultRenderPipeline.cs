@@ -1,4 +1,4 @@
-namespace DungeonSurvivors.Engine.Rendering;
+namespace DungeonSurvivors.Engine.Rendering_OLD;
 
 public sealed class DefaultRenderPipeline : IRenderPipeline
 {

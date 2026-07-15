@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Numerics;
 
-namespace DungeonSurvivors.Engine.Rendering.RenderItems;
+namespace DungeonSurvivors.Engine.RenderingOld.RenderItems;
 
 public struct RectangleFilledRenderItem(Vector2 center, Vector2 size, Color color) : IRenderItem
 {
