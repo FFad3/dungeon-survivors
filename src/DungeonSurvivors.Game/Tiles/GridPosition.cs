@@ -1,3 +1,5 @@
+using DungeonSurvivors.Game.Tiles;
+
 namespace DungeonSurvivors.Engine.Worlds.Tiles;
 
 /// <summary>

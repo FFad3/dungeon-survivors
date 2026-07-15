@@ -1,6 +1,7 @@
 using System.Numerics;
+using DungeonSurvivors.Engine.Worlds.Tiles;
 
-namespace DungeonSurvivors.Engine.Worlds.Tiles;
+namespace DungeonSurvivors.Game.Tiles;
 
 /// <summary>
 /// Prostokątna mapa kafli o stałym rozmiarze komórki.
