@@ -2,5 +2,6 @@ namespace DungeonSurvivors.Engine.Scenes;
 
 public interface ISceneNavigator
 {
-    void ChangeTo(IScene scene);
+    SceneId? CurrentSceneId { get; }
+    void ChangeTo(SceneId scene);
 }

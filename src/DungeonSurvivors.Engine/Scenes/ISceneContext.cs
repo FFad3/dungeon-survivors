@@ -1,13 +1,10 @@
-using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
+using Microsoft.Extensions.Logging;
 
 namespace DungeonSurvivors.Engine.Scenes;
 
-/// <summary>
-/// Things usefull for loading/unloading scene ak assets
-/// </summary>
 public interface ISceneContext
 {
-    IViewport Viewport { get; }
     IWorld World { get; }
+    //TODO: In future add something for assets
 }
