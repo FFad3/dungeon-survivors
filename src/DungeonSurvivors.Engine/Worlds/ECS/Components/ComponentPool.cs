@@ -1,4 +1,4 @@
-using DungeonSurvivors.Engine.Worlds.ECS.Entities;
+using DungeonSurvivors.Engine.Worlds.ECS.Actors;
 
 namespace DungeonSurvivors.Engine.Worlds.ECS.Components;
 
@@ -8,10 +8,10 @@ internal class ComponentPool<T> : IComponentPool
     private const int MissingDenseIndex = -1;
     private const int DefaultCapacity = 16;
     public int Count { get; private set; }
-    public ReadOnlySpan<Entity> Entities => _entities.AsSpan(0, Count);
+    public ReadOnlySpan<Actor> Entities => _entities.AsSpan(0, Count);
 
     private int[] _sparse;
-    private Entity[] _entities;
+    private Actor[] _entities;
     private T[] _components;
 
     public ComponentPool(int initialCapacity = DefaultCapacity)
@@ -19,46 +19,46 @@ internal class ComponentPool<T> : IComponentPool
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(initialCapacity);
 
         _sparse = new int[initialCapacity];
-        _entities = new Entity[initialCapacity];
+        _entities = new Actor[initialCapacity];
         _components = new T[initialCapacity];
 
         Array.Fill(_sparse, MissingDenseIndex);
     }
 
-    public void Add(Entity entity, in T component)
+    public void Add(Actor actor, in T component)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(entity.Id);
+        ArgumentOutOfRangeException.ThrowIfNegative(actor.Id);
 
-        EnsureSparseCapacity(entity.Id + 1);
+        EnsureSparseCapacity(actor.Id + 1);
 
-        if (TryGetDenseIndex(entity, out _))
-            throw new InvalidOperationException($"Entity {entity} already has component {typeof(T).Name}.");
+        if (TryGetDenseIndex(actor, out _))
+            throw new InvalidOperationException($"Entity {actor} already has component {typeof(T).Name}.");
 
 
         EnsureDenseCapacity(Count + 1);
 
         var denseIndex = Count;
 
-        _sparse[entity.Id] = denseIndex;
-        _entities[denseIndex] = entity;
+        _sparse[actor.Id] = denseIndex;
+        _entities[denseIndex] = actor;
         _components[denseIndex] = component;
 
         Count++;
     }
 
-    public bool Has(Entity entity) => TryGetDenseIndex(entity, out _);
+    public bool Has(Actor actor) => TryGetDenseIndex(actor, out _);
 
-    public ref T Get(Entity entity)
+    public ref T Get(Actor actor)
     {
-        if (!TryGetDenseIndex(entity, out var denseIndex))
-            throw new InvalidOperationException($"Entity {entity} does not have component {typeof(T).Name}.");
+        if (!TryGetDenseIndex(actor, out var denseIndex))
+            throw new InvalidOperationException($"Entity {actor} does not have component {typeof(T).Name}.");
 
         return ref _components[denseIndex];
     }
 
-    public bool Remove(Entity entity)
+    public bool Remove(Actor actor)
     {
-        if (!TryGetDenseIndex(entity, out var denseIndex))
+        if (!TryGetDenseIndex(actor, out var denseIndex))
             return false;
 
         var lastIndex = Count - 1;
@@ -71,7 +71,7 @@ internal class ComponentPool<T> : IComponentPool
             _sparse[lastEntity.Id] = denseIndex;
         }
 
-        _sparse[entity.Id] = MissingDenseIndex;
+        _sparse[actor.Id] = MissingDenseIndex;
         _components[lastIndex] = default;
         _entities[lastIndex] = default;
 
@@ -80,19 +80,19 @@ internal class ComponentPool<T> : IComponentPool
         return true;
     }
 
-    private bool TryGetDenseIndex(Entity entity, out int denseIndex)
+    private bool TryGetDenseIndex(Actor actor, out int denseIndex)
     {
         denseIndex = MissingDenseIndex;
 
-        if (entity.Id < 0 || entity.Id >= _sparse.Length)
+        if (actor.Id < 0 || actor.Id >= _sparse.Length)
             return false;
 
-        denseIndex = _sparse[entity.Id];
+        denseIndex = _sparse[actor.Id];
 
         if (denseIndex < 0 || denseIndex >= Count)
             return false;
 
-        return _entities[denseIndex].Equals(entity);
+        return _entities[denseIndex].Equals(actor);
     }
 
     private void EnsureSparseCapacity(int desiredLength)
@@ -127,7 +127,7 @@ internal class ComponentPool<T> : IComponentPool
         Array.Resize(ref _entities, newLength);
     }
 
-    public Entity EntityAt(int index)
+    public Actor EntityAt(int index)
     {
         if ((uint)index >= (uint)Count)
         {

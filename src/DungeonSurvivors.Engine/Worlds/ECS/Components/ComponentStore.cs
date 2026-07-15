@@ -1,55 +1,55 @@
-using DungeonSurvivors.Engine.Worlds.ECS.Entities;
+using DungeonSurvivors.Engine.Worlds.ECS.Actors;
 
 namespace DungeonSurvivors.Engine.Worlds.ECS.Components;
 
 internal class ComponentStore : IComponentStore
 {
-    private readonly EntityManager _entityManager;
+    private readonly ActorManager _actorManager;
     private readonly ComponentManager _componentManager;
 
-    public ComponentStore(EntityManager entityManager, ComponentManager componentManager)
+    public ComponentStore(ActorManager actorManager, ComponentManager componentManager)
     {
-        _entityManager = entityManager;
+        _actorManager = actorManager;
         _componentManager = componentManager;
     }
 
     public int ComponentCount => _componentManager.ComponentCount;
     public int PoolCount => _componentManager.PoolsCount;
 
-    public void Add<T>(Entity entity, in T component) where T : struct
+    public void Add<T>(Actor actor, in T component) where T : struct
     {
-        EnsureAlive(entity);
-        _componentManager.Add(entity, component);
+        EnsureAlive(actor);
+        _componentManager.Add(actor, component);
     }
 
-    public bool Has<T>(Entity entity) where T : struct
+    public bool Has<T>(Actor actor) where T : struct
     {
-        if (!_entityManager.IsAlive(entity))
+        if (!_actorManager.IsAlive(actor))
             return false;
 
-        return _componentManager.Has<T>(entity);
+        return _componentManager.Has<T>(actor);
     }
 
-    public ref T Get<T>(Entity entity) where T : struct
+    public ref T Get<T>(Actor actor) where T : struct
     {
-        EnsureAlive(entity);
+        EnsureAlive(actor);
 
-        return ref _componentManager.Get<T>(entity);
+        return ref _componentManager.Get<T>(actor);
     }
 
-    public bool Remove<T>(Entity entity) where T : struct
+    public bool Remove<T>(Actor actor) where T : struct
     {
-        if (!_entityManager.IsAlive(entity))
+        if (!_actorManager.IsAlive(actor))
             return false;
 
-        return _componentManager.Remove<T>(entity);
+        return _componentManager.Remove<T>(actor);
     }
 
-    private void EnsureAlive(Entity entity)
+    private void EnsureAlive(Actor actor)
     {
-        if (!_entityManager.IsAlive(entity))
+        if (!_actorManager.IsAlive(actor))
         {
-            throw new InvalidOperationException($"Entity {entity} is not alive.");
+            throw new InvalidOperationException($"Entity {actor} is not alive.");
         }
     }
 }

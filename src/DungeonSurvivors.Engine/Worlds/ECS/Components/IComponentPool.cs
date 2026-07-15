@@ -1,12 +1,12 @@
-using DungeonSurvivors.Engine.Worlds.ECS.Entities;
+using DungeonSurvivors.Engine.Worlds.ECS.Actors;
 
 namespace DungeonSurvivors.Engine.Worlds.ECS.Components;
 
 internal interface IComponentPool
 {
     int Count { get; }
-    ReadOnlySpan<Entity> Entities { get; }
-    bool Has(Entity entity);
-    bool Remove(Entity entity);
-    Entity EntityAt(int index);
+    ReadOnlySpan<Actor> Entities { get; }
+    bool Has(Actor actor);
+    bool Remove(Actor actor);
+    Actor EntityAt(int index);
 }

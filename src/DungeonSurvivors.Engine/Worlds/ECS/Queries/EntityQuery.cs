@@ -1,5 +1,5 @@
+using DungeonSurvivors.Engine.Worlds.ECS.Actors;
 using DungeonSurvivors.Engine.Worlds.ECS.Components;
-using DungeonSurvivors.Engine.Worlds.ECS.Entities;
 
 namespace DungeonSurvivors.Engine.Worlds.ECS.Queries;
 
@@ -27,7 +27,7 @@ public readonly struct EntityQuery<T> where T : struct
             _index = -1;
         }
 
-        public Entity Current =>
+        public Actor Current =>
             _pool?.EntityAt(_index)
             ?? throw new InvalidOperationException("Enumerator does not contain a component pool.");
 
@@ -105,7 +105,7 @@ public readonly struct EntityQuery<T1, T2>
             Current = default;
         }
 
-        public Entity Current { get; private set; }
+        public Actor Current { get; private set; }
 
         public bool MoveNext()
         {
@@ -195,7 +195,7 @@ public readonly struct EntityQuery<T1, T2, T3>
             Current = default;
         }
 
-        public Entity Current { get; private set; }
+        public Actor Current { get; private set; }
 
         public bool MoveNext()
         {
@@ -298,7 +298,7 @@ public readonly struct EntityQuery<T1, T2, T3, T4>
             Current = default;
         }
 
-        public Entity Current { get; private set; }
+        public Actor Current { get; private set; }
 
         public bool MoveNext()
         {

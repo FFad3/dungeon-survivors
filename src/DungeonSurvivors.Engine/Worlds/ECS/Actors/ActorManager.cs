@@ -1,13 +1,13 @@
-namespace DungeonSurvivors.Engine.Worlds.ECS.Entities;
+namespace DungeonSurvivors.Engine.Worlds.ECS.Actors;
 
-internal sealed class EntityManager
+internal sealed class ActorManager
 {
     private readonly Stack<int> _idsPool = new();
     private readonly List<int> _generations = new();
     private readonly List<bool> _alive = new();
     public int Count { get; private set; }
 
-    public Entity Create()
+    public Actor Create()
     {
         int id;
 
@@ -24,25 +24,25 @@ internal sealed class EntityManager
         }
 
         Count++;
-        return new Entity(id, _generations[id]);
+        return new Actor(id, _generations[id]);
     }
 
-    public bool Destroy(Entity entity)
+    public bool Destroy(Actor actor)
     {
-        if (!IsAlive(entity))
+        if (!IsAlive(actor))
             return false;
 
-        _alive[entity.Id] = false;
-        _generations[entity.Id]++;
-        _idsPool.Push(entity.Id);
+        _alive[actor.Id] = false;
+        _generations[actor.Id]++;
+        _idsPool.Push(actor.Id);
         Count--;
 
         return true;
     }
 
-    public bool IsAlive(Entity entity)
-        => entity.Id >= 0
-           && entity.Id < _generations.Count
-           && _alive[entity.Id]
-           && _generations[entity.Id] == entity.Generation;
+    public bool IsAlive(Actor actor)
+        => actor.Id >= 0
+           && actor.Id < _generations.Count
+           && _alive[actor.Id]
+           && _generations[actor.Id] == actor.Generation;
 }

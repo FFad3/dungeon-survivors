@@ -1,4 +1,4 @@
-using DungeonSurvivors.Engine.Worlds.ECS.Entities;
+using DungeonSurvivors.Engine.Worlds.ECS.Actors;
 
 namespace DungeonSurvivors.Engine.Worlds.ECS.Components;
 
@@ -8,40 +8,40 @@ internal class ComponentManager
     public int ComponentCount => _pools.Values.Sum(p => p.Count);
     public int PoolsCount => _pools.Keys.Count;
 
-    public void Add<T>(Entity entity, in T component) where T : struct
+    public void Add<T>(Actor actor, in T component) where T : struct
     {
         var pool = GetOrCreatePool<T>();
-        pool.Add(entity, component);
+        pool.Add(actor, component);
     }
 
-    public ref T Get<T>(Entity entity) where T : struct
+    public ref T Get<T>(Actor actor) where T : struct
     {
         var pool = GetPool<T>();
 
         if (pool is null)
             throw new InvalidOperationException($"No components of type {typeof(T).Name} exist.");
 
-        return ref pool.Get(entity);
+        return ref pool.Get(actor);
     }
 
-    public bool Has<T>(Entity entity) where T : struct
+    public bool Has<T>(Actor actor) where T : struct
     {
         var pool = GetPool<T>();
 
-        return pool is not null && pool.Has(entity);
+        return pool is not null && pool.Has(actor);
     }
 
 
-    public void RemoveAll(Entity entity)
+    public void RemoveAll(Actor actor)
     {
         foreach (var pool in _pools.Values)
-            pool.Remove(entity);
+            pool.Remove(actor);
     }
 
-    public bool Remove<T>(Entity entity) where T : struct
+    public bool Remove<T>(Actor actor) where T : struct
     {
         var pool = GetPool<T>();
-        return pool is not null && pool.Remove(entity);
+        return pool is not null && pool.Remove(actor);
     }
 
     private ComponentPool<T> GetOrCreatePool<T>() where T : struct
