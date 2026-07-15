@@ -1,6 +1,6 @@
 namespace DungeonSurvivors.Engine.Windowing;
 
-public interface IViewport
+public interface IWindowInfo
 {
     WindowSize Size { get; }
 }

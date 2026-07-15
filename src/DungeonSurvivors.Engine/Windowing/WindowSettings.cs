@@ -1,6 +1,7 @@
 namespace DungeonSurvivors.Engine.Windowing;
 
-public readonly record struct WindowSettings(
-    string Title,
-    WindowSize Size
-);
+public sealed class WindowSettings
+{
+    public string Title { get; init; } = "Game";
+    public WindowSize Size { get; init; } = new(1280, 720);
+}

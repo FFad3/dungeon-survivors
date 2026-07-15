@@ -1,6 +1,6 @@
 namespace DungeonSurvivors.Engine.Windowing;
 
-public interface IWindow : IViewport, IDisposable
+public interface IWindow : IWindowInfo, IDisposable
 {
     bool ShouldClose { get; }
     void ProcessEvents();
