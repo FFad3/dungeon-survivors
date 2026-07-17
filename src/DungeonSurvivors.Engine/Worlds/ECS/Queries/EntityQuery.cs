@@ -5,9 +5,9 @@ namespace DungeonSurvivors.Engine.Worlds.ECS.Queries;
 
 public readonly struct EntityQuery<T> where T : struct
 {
-    private readonly IComponentPool? _pool;
+    private readonly IComponentStorage? _pool;
 
-    internal EntityQuery(IComponentPool? pool)
+    internal EntityQuery(IComponentStorage? pool)
     {
         _pool = pool;
     }
@@ -16,11 +16,11 @@ public readonly struct EntityQuery<T> where T : struct
 
     public struct Enumerator
     {
-        private readonly IComponentPool? _pool;
+        private readonly IComponentStorage? _pool;
         private int _index;
         private readonly int _count;
 
-        internal Enumerator(IComponentPool? pool)
+        internal Enumerator(IComponentStorage? pool)
         {
             _pool = pool;
             _count = pool?.Count ?? 0;
@@ -51,12 +51,12 @@ public readonly struct EntityQuery<T1, T2>
     where T1 : struct
     where T2 : struct
 {
-    private readonly IComponentPool? _primary;
-    private readonly IComponentPool? _other1;
+    private readonly IComponentStorage? _primary;
+    private readonly IComponentStorage? _other1;
 
     internal EntityQuery(
-        IComponentPool? first,
-        IComponentPool? second)
+        IComponentStorage? first,
+        IComponentStorage? second)
     {
         if (first is null || second is null)
         {
@@ -65,8 +65,8 @@ public readonly struct EntityQuery<T1, T2>
             return;
         }
 
-        IComponentPool primary = first;
-        IComponentPool other1 = second;
+        IComponentStorage primary = first;
+        IComponentStorage other1 = second;
 
         MoveSmallerToPrimary(ref primary, ref other1);
 
@@ -76,7 +76,7 @@ public readonly struct EntityQuery<T1, T2>
 
     public Enumerator GetEnumerator() => new(_primary, _other1);
 
-    private static void MoveSmallerToPrimary(ref IComponentPool primary, ref IComponentPool candidate)
+    private static void MoveSmallerToPrimary(ref IComponentStorage primary, ref IComponentStorage candidate)
     {
         if (candidate.Count >= primary.Count)
             return;
@@ -86,15 +86,15 @@ public readonly struct EntityQuery<T1, T2>
 
     public struct Enumerator
     {
-        private readonly IComponentPool? _primary;
-        private readonly IComponentPool? _other1;
+        private readonly IComponentStorage? _primary;
+        private readonly IComponentStorage? _other1;
         private readonly int _count;
 
         private int _index;
 
         internal Enumerator(
-            IComponentPool? primary,
-            IComponentPool? other1)
+            IComponentStorage? primary,
+            IComponentStorage? other1)
         {
             _primary = primary;
             _other1 = other1;
@@ -130,14 +130,14 @@ public readonly struct EntityQuery<T1, T2, T3>
     where T2 : struct
     where T3 : struct
 {
-    private readonly IComponentPool? _primary;
-    private readonly IComponentPool? _other1;
-    private readonly IComponentPool? _other2;
+    private readonly IComponentStorage? _primary;
+    private readonly IComponentStorage? _other1;
+    private readonly IComponentStorage? _other2;
 
     internal EntityQuery(
-        IComponentPool? first,
-        IComponentPool? second,
-        IComponentPool? third)
+        IComponentStorage? first,
+        IComponentStorage? second,
+        IComponentStorage? third)
     {
         if (first is null ||
             second is null ||
@@ -149,9 +149,9 @@ public readonly struct EntityQuery<T1, T2, T3>
             return;
         }
 
-        IComponentPool primary = first;
-        IComponentPool other1 = second;
-        IComponentPool other2 = third;
+        IComponentStorage primary = first;
+        IComponentStorage other1 = second;
+        IComponentStorage other2 = third;
 
         MoveSmallerToPrimary(ref primary, ref other1);
         MoveSmallerToPrimary(ref primary, ref other2);
@@ -163,7 +163,7 @@ public readonly struct EntityQuery<T1, T2, T3>
 
     public Enumerator GetEnumerator() => new(_primary, _other1, _other2);
 
-    private static void MoveSmallerToPrimary(ref IComponentPool primary, ref IComponentPool candidate)
+    private static void MoveSmallerToPrimary(ref IComponentStorage primary, ref IComponentStorage candidate)
     {
         if (candidate.Count >= primary.Count)
             return;
@@ -173,17 +173,17 @@ public readonly struct EntityQuery<T1, T2, T3>
 
     public struct Enumerator
     {
-        private readonly IComponentPool? _primary;
-        private readonly IComponentPool? _other1;
-        private readonly IComponentPool? _other2;
+        private readonly IComponentStorage? _primary;
+        private readonly IComponentStorage? _other1;
+        private readonly IComponentStorage? _other2;
         private readonly int _count;
 
         private int _index;
 
         internal Enumerator(
-            IComponentPool? primary,
-            IComponentPool? other1,
-            IComponentPool? other2)
+            IComponentStorage? primary,
+            IComponentStorage? other1,
+            IComponentStorage? other2)
         {
             _primary = primary;
             _other1 = other1;
@@ -224,16 +224,16 @@ public readonly struct EntityQuery<T1, T2, T3, T4>
     where T3 : struct
     where T4 : struct
 {
-    private readonly IComponentPool? _primary;
-    private readonly IComponentPool? _other1;
-    private readonly IComponentPool? _other2;
-    private readonly IComponentPool? _other3;
+    private readonly IComponentStorage? _primary;
+    private readonly IComponentStorage? _other1;
+    private readonly IComponentStorage? _other2;
+    private readonly IComponentStorage? _other3;
 
     internal EntityQuery(
-        IComponentPool? first,
-        IComponentPool? second,
-        IComponentPool? third,
-        IComponentPool? fourth)
+        IComponentStorage? first,
+        IComponentStorage? second,
+        IComponentStorage? third,
+        IComponentStorage? fourth)
     {
         if (first is null ||
             second is null ||
@@ -247,10 +247,10 @@ public readonly struct EntityQuery<T1, T2, T3, T4>
             return;
         }
 
-        IComponentPool primary = first;
-        IComponentPool other1 = second;
-        IComponentPool other2 = third;
-        IComponentPool other3 = fourth;
+        IComponentStorage primary = first;
+        IComponentStorage other1 = second;
+        IComponentStorage other2 = third;
+        IComponentStorage other3 = fourth;
 
         MoveSmallerToPrimary(ref primary, ref other1);
         MoveSmallerToPrimary(ref primary, ref other2);
@@ -264,7 +264,7 @@ public readonly struct EntityQuery<T1, T2, T3, T4>
 
     public Enumerator GetEnumerator() => new(_primary, _other1, _other2, _other3);
 
-    private static void MoveSmallerToPrimary(ref IComponentPool primary, ref IComponentPool candidate)
+    private static void MoveSmallerToPrimary(ref IComponentStorage primary, ref IComponentStorage candidate)
     {
         if (candidate.Count >= primary.Count)
             return;
@@ -274,19 +274,19 @@ public readonly struct EntityQuery<T1, T2, T3, T4>
 
     public struct Enumerator
     {
-        private readonly IComponentPool? _primary;
-        private readonly IComponentPool? _other1;
-        private readonly IComponentPool? _other2;
-        private readonly IComponentPool? _other3;
+        private readonly IComponentStorage? _primary;
+        private readonly IComponentStorage? _other1;
+        private readonly IComponentStorage? _other2;
+        private readonly IComponentStorage? _other3;
 
         private int _index;
         private readonly int _count;
 
         internal Enumerator(
-            IComponentPool? primary,
-            IComponentPool? other1,
-            IComponentPool? other2,
-            IComponentPool? other3)
+            IComponentStorage? primary,
+            IComponentStorage? other1,
+            IComponentStorage? other2,
+            IComponentStorage? other3)
         {
             _primary = primary;
             _other1 = other1;

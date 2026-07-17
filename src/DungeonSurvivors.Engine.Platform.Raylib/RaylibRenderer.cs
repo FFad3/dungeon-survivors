@@ -1,11 +1,14 @@
 ﻿using System.Numerics;
-using DungeonSurvivors.Engine.Rendering_OLD;
+using DungeonSurvivors.Engine.Rendering;
+using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Windowing;
-using Camera2D = DungeonSurvivors.Engine.Rendering_OLD.Camera2D;
+using Camera2D = DungeonSurvivors.Engine.Rendering.Cameras.Camera2D;
 using Color = System.Drawing.Color;
+using IRenderer = DungeonSurvivors.Engine.Rendering_OLD.IRenderer;
 
 namespace DungeonSurvivors.Engine.Platform.Raylib;
 
+[Obsolete]
 public sealed class RaylibRenderer : IRenderer
 {
     private bool _isInitialized;
@@ -64,7 +67,7 @@ public sealed class RaylibRenderer : IRenderer
     {
         return new Raylib_cs.Camera2D
         {
-            Target = camera.Position,
+            Target = camera.Target,
             Offset =  _currentViewport.Center,
             Zoom = camera.Zoom
         };

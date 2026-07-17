@@ -20,11 +20,6 @@ public class Input : IInput
         //TODO:Implement this in proper way
         return new MockedInputSnapshot();
     }
-
-    public void Dispose()
-    {
-        // TODO release managed resources here
-    }
 }
 
 

@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace DungeonSurvivors.Engine.Times;
 
-internal sealed class Clock : IClock
+internal sealed class Clock
 {
     private long _previousTimestamp;
 

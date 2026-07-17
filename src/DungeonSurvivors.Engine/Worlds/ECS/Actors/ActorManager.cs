@@ -1,48 +1,45 @@
+using DungeonSurvivors.Engine.Worlds.ECS.Components;
+
 namespace DungeonSurvivors.Engine.Worlds.ECS.Actors;
 
-internal sealed class ActorManager
+public interface IActorManager
 {
-    private readonly Stack<int> _idsPool = new();
-    private readonly List<int> _generations = new();
-    private readonly List<bool> _alive = new();
-    public int Count { get; private set; }
+    int Count { get; }
+    Actor Create();
+    bool Destroy(Actor actor);
+    bool IsAlive(Actor actor);
+}
+
+internal sealed class ActorManager : IActorManager
+{
+    private readonly ActorPool _actorPool;
+    private readonly ComponentManager _componentManager;
+
+    internal ActorManager(
+        ActorPool actorPool,
+        ComponentManager componentManager)
+    {
+        _actorPool = actorPool;
+        _componentManager = componentManager;
+    }
+
+    public int Count => _actorPool.Count;
 
     public Actor Create()
     {
-        int id;
-
-        if (_idsPool.Count > 0)
-        {
-            id = _idsPool.Pop();
-            _alive[id] = true;
-        }
-        else
-        {
-            id = _generations.Count;
-            _alive.Add(true);
-            _generations.Add(0);
-        }
-
-        Count++;
-        return new Actor(id, _generations[id]);
+        return _actorPool.Create();
     }
 
     public bool Destroy(Actor actor)
     {
-        if (!IsAlive(actor))
+        if (!_actorPool.IsAlive(actor))
             return false;
 
-        _alive[actor.Id] = false;
-        _generations[actor.Id]++;
-        _idsPool.Push(actor.Id);
-        Count--;
+        _componentManager.RemoveAll(actor);
+        _actorPool.Destroy(actor);
 
         return true;
     }
 
-    public bool IsAlive(Actor actor)
-        => actor.Id >= 0
-           && actor.Id < _generations.Count
-           && _alive[actor.Id]
-           && _generations[actor.Id] == actor.Generation;
+    public bool IsAlive(Actor actor) => _actorPool.IsAlive(actor);
 }

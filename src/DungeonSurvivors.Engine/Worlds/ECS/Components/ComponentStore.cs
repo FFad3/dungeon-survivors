@@ -2,14 +2,24 @@ using DungeonSurvivors.Engine.Worlds.ECS.Actors;
 
 namespace DungeonSurvivors.Engine.Worlds.ECS.Components;
 
+public interface IComponentStore
+{
+    int ComponentCount { get; }
+    int PoolCount { get; }
+    void Add<T>(Actor actor, in T component) where T : struct;
+    bool Has<T>(Actor actor) where T : struct;
+    ref T Get<T>(Actor actor) where T : struct;
+    bool Remove<T>(Actor actor) where T : struct;
+}
+
 internal class ComponentStore : IComponentStore
 {
-    private readonly ActorManager _actorManager;
+    private readonly ActorPool _actorPool;
     private readonly ComponentManager _componentManager;
 
-    public ComponentStore(ActorManager actorManager, ComponentManager componentManager)
+    public ComponentStore(ActorPool actorPool, ComponentManager componentManager)
     {
-        _actorManager = actorManager;
+        _actorPool = actorPool;
         _componentManager = componentManager;
     }
 
@@ -24,7 +34,7 @@ internal class ComponentStore : IComponentStore
 
     public bool Has<T>(Actor actor) where T : struct
     {
-        if (!_actorManager.IsAlive(actor))
+        if (!_actorPool.IsAlive(actor))
             return false;
 
         return _componentManager.Has<T>(actor);
@@ -39,7 +49,7 @@ internal class ComponentStore : IComponentStore
 
     public bool Remove<T>(Actor actor) where T : struct
     {
-        if (!_actorManager.IsAlive(actor))
+        if (!_actorPool.IsAlive(actor))
             return false;
 
         return _componentManager.Remove<T>(actor);
@@ -47,7 +57,7 @@ internal class ComponentStore : IComponentStore
 
     private void EnsureAlive(Actor actor)
     {
-        if (!_actorManager.IsAlive(actor))
+        if (!_actorPool.IsAlive(actor))
         {
             throw new InvalidOperationException($"Entity {actor} is not alive.");
         }

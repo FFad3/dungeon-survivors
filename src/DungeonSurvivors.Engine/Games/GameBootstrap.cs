@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace DungeonSurvivors.Engine.Games;
 
 internal static class GameBootstrap

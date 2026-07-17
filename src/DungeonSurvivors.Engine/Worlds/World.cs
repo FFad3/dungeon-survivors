@@ -1,13 +1,25 @@
+using DungeonSurvivors.Engine.Events;
 using DungeonSurvivors.Engine.Worlds.ECS;
-using DungeonSurvivors.Engine.Worlds.Events;
 
 namespace DungeonSurvivors.Engine.Worlds;
 
-public class World : IWorld
+public interface IWorldContext
 {
-    private readonly WorldEvents _events = new();
-    public IWorldEvents Events => _events;
-    public IEcsContext Ecs { get; } = new EcsContext();
+    IEventStore Events { get; }
+    IEcsWorld Ecs { get; }
+}
 
-    internal void CommitEvents() => _events.Commit();
+internal interface IWorldRuntime : IWorldContext
+{
+    void EndFrame();
+}
+
+internal sealed class World : IWorldRuntime
+{
+    private readonly EventStore _events = new();
+    private readonly EcsWorld _ecs = new();
+    public IEventStore Events => _events;
+    public IEcsWorld Ecs => _ecs;
+
+    public void EndFrame() => _events.Commit();
 }

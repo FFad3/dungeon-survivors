@@ -1,8 +1,9 @@
 using DungeonSurvivors.Engine.Games;
-using DungeonSurvivors.Engine.Graphics;
-using DungeonSurvivors.Engine.Inputs.Devices;
+using DungeonSurvivors.Engine.Inputs;
 using DungeonSurvivors.Engine.Logging;
-using DungeonSurvivors.Engine.Windowing;
+using DungeonSurvivors.Engine.Scenes;
+using DungeonSurvivors.Engine.Times;
+using DungeonSurvivors.Engine.Worlds;
 using Microsoft.Extensions.Logging;
 
 namespace DungeonSurvivors.Engine;
@@ -14,66 +15,35 @@ public static class Engine
         EngineSettings settings,
         IPlatform platform)
     {
-        ArgumentNullException.ThrowIfNull(game);
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(platform);
+        var gameDefinition = GameBootstrap.Build(game);
 
-        using var runtime = EngineRuntimeFactory.Create(
-            game,
-            settings,
-            platform);
+        using var loggerFactory = EngineLoggerFactory.Create(settings.Logging);
+        // Platform resources.
+        var window = platform.Windows.Create(settings.Window);
+        using var graphics = platform.Graphics.Create(window);
+        using var inputDevice = platform.Devices.Create();
+
+        // Internal engine resources.
+        var world = new World();
+        var clock = new Clock();
+        var input = new Input(inputDevice);
+
+        using var scenes = new SceneManager(
+            loggerFactory.CreateLogger<SceneManager>(),
+            world,
+            new SceneFactory(gameDefinition.Scenes));
+
+        var runtime = new EngineRuntime(
+            loggerFactory.CreateLogger<EngineRuntime>(),
+            gameDefinition,
+            window,
+            graphics,
+            input,
+            clock,
+            world,
+            scenes
+        );
 
         runtime.Run();
-    }
-}
-
-internal static class EngineRuntimeFactory
-{
-    public static EngineRuntime Create(
-        IGame game,
-        EngineSettings settings,
-        IPlatform platform)
-    {
-        ArgumentNullException.ThrowIfNull(game);
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(platform);
-
-        ILoggerFactory? loggerFactory = null;
-        IWindow? window = null;
-        IGraphicsDevice? graphics = null;
-        IInputDevice? inputDevice = null;
-
-        try
-        {
-            loggerFactory = EngineLoggerFactory.Create(settings.Logging);
-            window = platform.Windows.Create(settings.Window);
-            graphics = platform.Graphics.Create(window);
-            inputDevice = platform.Devices.Create();
-
-            var gameDefinition = GameBootstrap.Build(game);
-
-            var runtime = new EngineRuntime(
-                gameDefinition,
-                window,
-                graphics,
-                inputDevice,
-                loggerFactory);
-
-            window = null;
-            graphics = null;
-            inputDevice = null;
-            loggerFactory = null;
-
-            return runtime;
-        }
-        catch
-        {
-            inputDevice?.Dispose();
-            graphics?.Dispose();
-            window?.Dispose();
-            loggerFactory?.Dispose();
-
-            throw;
-        }
     }
 }

@@ -19,19 +19,19 @@ internal sealed class SystemRegistryBuilder : ISystemRegistryBuilder
 
         ValidateSystemType(systemType);
 
-        var descriptor = new SystemDescriptor(
-            systemType,
-            stage,
-            order);
-
-        if (!_systems.TryAdd(systemType, descriptor))
-        {
-            SystemDescriptor existing = _systems[systemType];
-
-            throw new InvalidOperationException(
-                $"System '{systemType.FullName}' is already registered " +
-                $"in stage '{existing.Stage}' with order {existing.Order}.");
-        }
+        // var descriptor = new SystemDescriptor(
+        //     systemType,
+        //     stage,
+        //     order);
+        //
+        // if (!_systems.TryAdd(systemType, descriptor))
+        // {
+        //     SystemDescriptor existing = _systems[systemType];
+        //
+        //     throw new InvalidOperationException(
+        //         $"System '{systemType.FullName}' is already registered " +
+        //         $"in stage '{existing.Stage}' with order {existing.Order}.");
+        // }
     }
 
     internal ISystemRegistry Build()
@@ -41,7 +41,7 @@ internal sealed class SystemRegistryBuilder : ISystemRegistryBuilder
         SystemDescriptor[] snapshot = _systems.Values
             .OrderBy(descriptor => descriptor.Stage)
             .ThenBy(descriptor => descriptor.Order)
-            .ThenBy(descriptor => descriptor.SystemType.FullName, StringComparer.Ordinal)
+            //.ThenBy(descriptor => descriptor.SystemType.FullName, StringComparer.Ordinal)
             .ToArray();
 
         _isBuilt = true;
@@ -82,6 +82,6 @@ internal sealed class SystemRegistryBuilder : ISystemRegistryBuilder
 }
 
 internal sealed record SystemDescriptor(
-    Type SystemType,
+    IGameSystem System,
     UpdateStage Stage,
     int Order);

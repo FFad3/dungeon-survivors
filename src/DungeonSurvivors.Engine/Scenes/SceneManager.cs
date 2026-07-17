@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DungeonSurvivors.Engine.Scenes;
 
-internal sealed class SceneManager : ISceneManager
+internal sealed class SceneManager : ISceneNavigator, IDisposable
 {
     private readonly ILogger<SceneManager> _logger;
     private readonly ISceneContext _context;
@@ -18,12 +18,12 @@ internal sealed class SceneManager : ISceneManager
 
     public SceneManager(
         ILogger<SceneManager> logger,
-        IWorld world,
+        IWorldContext worldContext,
         ISceneFactory sceneFactory)
     {
         _logger = logger;
         _sceneFactory = sceneFactory;
-        _context = new SceneContext(world);
+        _context = new SceneContext(worldContext);
         _logger.LogDebug("Scene manager created.");
     }
 

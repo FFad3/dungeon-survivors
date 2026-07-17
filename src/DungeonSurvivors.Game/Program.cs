@@ -1,68 +1,72 @@
-﻿using DungeonSurvivors.Engine;
-using DungeonSurvivors.Engine.Games;
+﻿using System.Numerics;
+using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.Platform.Raylib;
-using DungeonSurvivors.Engine.Scenes;
-using DungeonSurvivors.Engine.Systems;
+using DungeonSurvivors.Engine.Rendering;
+using DungeonSurvivors.Engine.Rendering.Cameras;
+using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
+using DungeonSurvivors.Engine.Transforms;
+using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
+using Color = System.Drawing.Color;
 
-var game = new MyGame();
-var settings = new EngineSettings();
-var platform = new RaylibPlatform();
-Engine.Run(game, settings, platform);
+ISystem[] systems =
+[
+    new ExampleSceneSystem()
+];
+
+IRenderSystem[] renderSystems =
+[
+    new DebugRenderSystem()
+];
+
+using var window = new RaylibWindow(new WindowSettings());
+var renderer = new RaylibRendererV2();
+var host = Engine.Create(window, renderer, systems, renderSystems);
+host.Run();
 
 
-public static class SceneIds
+public sealed class ExampleSceneSystem : ISystem
 {
-    public static readonly SceneId MainMenu = new("main-menu");
-
-    public static readonly SceneId Gameplay = new("gameplay");
-}
-
-public sealed class MyGame : IGame
-{
-    public void Configure(IGameBuilder builder)
+    private bool _initialized;
+    public void Update(float deltaTime, IWorldContext worldContext)
     {
-        builder.Scenes.Add<MainMenuScene>(SceneIds.MainMenu);
-        builder.Scenes.Add<GameplayScene>(SceneIds.Gameplay);
+        if (_initialized)
+            return;
 
-        builder.Systems.Add<PlayerMovementSystem>(
-            UpdateStage.Update,
-            order: 100);
+        _initialized = true;
 
-        builder.UseInitialScene(SceneIds.MainMenu);
+        worldContext.Ecs.CreateActor()
+            .With(Camera2DComponent.Default)
+            .With(new Transform2D
+            {
+                Position = new Vector2(0f, 0f)
+            })
+            .With(new RectangleRenderer
+            {
+                Size = new Vector2(5f, 5f),
+                Color = Color.Red,
+                DrawOrder = 0
+            });
+        
+        
+        worldContext.Ecs.CreateActor()
+            .With(new Transform2D
+            {
+                Position = new Vector2(0f, 0f)
+            })
+            .With(new RectangleRenderer
+            {
+                Size = new Vector2(30f, 30f),
+                Color = Color.Blue,
+                DrawOrder = -1
+            });
     }
 }
 
-public class PlayerMovementSystem : IGameSystem
+public sealed class DebugRenderSystem : IRenderSystem
 {
-    public void Update(IWorld world, float deltaTime)
+    public void Collect(IRenderQueue renderQueue, IWorldContext worldContext)
     {
-        throw new NotImplementedException();
-    }
-}
-
-public class GameplayScene : IScene
-{
-    public void Load(ISceneContext context)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Unload(ISceneContext context)
-    {
-        throw new NotImplementedException();
-    }
-}
-
-public class MainMenuScene : IScene
-{
-    public void Load(ISceneContext context)
-    {
-        //throw new NotImplementedException();
-    }
-
-    public void Unload(ISceneContext context)
-    {
-        throw new NotImplementedException();
+        //renderer.DrawRectangle(new Rectangle2D(300, 300, 400, 400), Color.Red);
     }
 }

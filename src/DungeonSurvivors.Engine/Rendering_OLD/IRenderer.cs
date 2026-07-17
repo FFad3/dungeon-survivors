@@ -1,4 +1,7 @@
 using System.Drawing;
+using DungeonSurvivors.Engine.Rendering;
+using DungeonSurvivors.Engine.Rendering.Cameras;
+using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Windowing;
 
 namespace DungeonSurvivors.Engine.Rendering_OLD;
