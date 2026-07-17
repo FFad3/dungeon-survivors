@@ -4,6 +4,7 @@ using DungeonSurvivors.Engine.Platform.Raylib;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
+using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
@@ -35,6 +36,7 @@ public sealed class ExampleSceneSystem : ISystem
 
         _initialized = true;
 
+        //Gracz z przypięta kamerą <- zmiana pozycji gracza zmienia pozycję kamery
         worldContext.Ecs.CreateActor()
             .With(Camera2DComponent.Default)
             .With(new Transform2D
@@ -47,8 +49,22 @@ public sealed class ExampleSceneSystem : ISystem
                 Color = Color.Red,
                 DrawOrder = 0
             });
+
+
+        //powiedzmy minimapa
+        worldContext.Ecs.CreateActor()
+            .With(new Camera2DComponent()
+            {
+                Zoom = 1f,
+                RenderOrder = 1
+            })
+            .With(new Transform2D
+            {
+                Position = new Vector2(0f, 0f)
+            })
+            .With(new RelativeViewport(0.3f,0f,0.3f,0.3f));
         
-        
+        // jakies gówno
         worldContext.Ecs.CreateActor()
             .With(new Transform2D
             {

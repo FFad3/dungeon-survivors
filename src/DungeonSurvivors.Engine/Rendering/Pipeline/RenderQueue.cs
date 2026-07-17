@@ -154,7 +154,7 @@ internal sealed class RenderPipeline
             if (cameraComponent.Disabled)
                 continue;
 
-            var viewport = GetViewport(
+            var viewport = ResolveViewport(
                 entity,
                 worldContext);
 
@@ -171,19 +171,50 @@ internal sealed class RenderPipeline
         _passes.Sort();
     }
     
-    private Viewport GetViewport(Actor camera, IWorldContext worldContext)
+    private Viewport ResolveViewport( Actor camera, IWorldContext worldContext)
     {
-        if (worldContext.Ecs.Components.Has<ViewportComponent>(camera))
+        var windowSize = _window.Size;
+
+        if (!worldContext.Ecs.Components
+                .Has<RelativeViewport>(camera))
         {
-            ref readonly var viewportComponent = ref worldContext.Ecs.Components.Get<ViewportComponent>(camera);
-            return viewportComponent.Value;
+            return new Viewport(
+                x: 0,
+                y: 0,
+                width: windowSize.Width,
+                height: windowSize.Height);
         }
 
+        ref readonly var relative = ref worldContext.Ecs.Components .Get<RelativeViewport>(camera);
+
+        return ToAbsoluteViewport(
+            relative,
+            windowSize);
+    }
+    
+    private static Viewport ToAbsoluteViewport(
+        in RelativeViewport relative,
+        in WindowSize windowSize)
+    {
+        var left = (int)MathF.Round(
+            relative.X * windowSize.Width);
+
+        var top = (int)MathF.Round(
+            relative.Y * windowSize.Height);
+
+        var right = (int)MathF.Round(
+            (relative.X + relative.Width) *
+            windowSize.Width);
+
+        var bottom = (int)MathF.Round(
+            (relative.Y + relative.Height) *
+            windowSize.Height);
+
         return new Viewport(
-            x: 0,
-            y: 0,
-            width: _window.Size.Width,
-            height: _window.Size.Height);
+            x: left,
+            y: top,
+            width: right - left,
+            height: bottom - top);
     }
 
     private void ExecutePasses()
