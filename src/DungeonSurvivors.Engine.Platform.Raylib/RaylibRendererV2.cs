@@ -1,8 +1,10 @@
-using System.Drawing;
+using System.Numerics;
 using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Rendering;
-using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Views;
+using Raylib_cs;
+using Camera2D = DungeonSurvivors.Engine.Rendering.Cameras.Camera2D;
+using Color = System.Drawing.Color;
 using Rectangle = Raylib_cs.Rectangle;
 
 namespace DungeonSurvivors.Engine.Platform.Raylib;
@@ -12,6 +14,7 @@ public sealed class RaylibRendererV2 : IRenderer
     private Viewport _viewport;
     private bool _viewportActive;
     private bool _cameraActive;
+    
     public void BeginFrame() => Raylib_cs.Raylib.BeginDrawing();
     public void Clear(Color color) => Raylib_cs.Raylib.ClearBackground(ToNativeColor(color));
 
@@ -65,6 +68,7 @@ public sealed class RaylibRendererV2 : IRenderer
         Raylib_cs.Raylib.EndDrawing();
     }
 
+    public void DrawFrameRate(int x, int y) => Raylib_cs.Raylib.DrawFPS(x, y);
     public void DrawRectangle(in Rectangle2D rectangle, in Color color)
     {
         var nativeRectangle = new Rectangle(
@@ -74,6 +78,7 @@ public sealed class RaylibRendererV2 : IRenderer
             rectangle.Height);
 
         Raylib_cs.Raylib.DrawRectangleRec(nativeRectangle, ToNativeColor(color));
+        //Raylib_cs.Raylib.DrawCircleV(new Vector2(rectangle.X + rectangle.Width/2f, rectangle.Y + rectangle.Width/2f),30f, ToNativeColor(color));
     }
 
     private static Raylib_cs.Color ToNativeColor(in Color color)

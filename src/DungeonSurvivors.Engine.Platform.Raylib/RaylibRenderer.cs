@@ -1,5 +1,4 @@
 ﻿using System.Numerics;
-using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Windowing;
 using Camera2D = DungeonSurvivors.Engine.Rendering.Cameras.Camera2D;
@@ -65,12 +64,7 @@ public sealed class RaylibRenderer : IRenderer
     
     private Raylib_cs.Camera2D ToNativeCamera(Camera2D camera)
     {
-        return new Raylib_cs.Camera2D
-        {
-            Target = camera.Target,
-            Offset =  _currentViewport.Center,
-            Zoom = camera.Zoom
-        };
+        return new Raylib_cs.Camera2D(camera.Offset,camera.Target,camera.Rotation,camera.Zoom);
     }
 
 

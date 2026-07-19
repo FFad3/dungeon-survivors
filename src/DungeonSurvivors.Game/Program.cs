@@ -1,13 +1,13 @@
 ﻿using System.Numerics;
 using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.Platform.Raylib;
-using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
+using DungeonSurvivors.Engine.Worlds.ECS.Actors;
 using Color = System.Drawing.Color;
 
 ISystem[] systems =
@@ -15,74 +15,144 @@ ISystem[] systems =
     new ExampleSceneSystem()
 ];
 
-IRenderSystem[] renderSystems =
-[
-    new DebugRenderSystem()
-];
 
 using var window = new RaylibWindow(new WindowSettings());
 var renderer = new RaylibRendererV2();
-var host = Engine.Create(window, renderer, systems, renderSystems);
+var host = Engine.Create(window, renderer, systems);
 host.Run();
 
 
 public sealed class ExampleSceneSystem : ISystem
 {
     private bool _initialized;
-    public void Update(float deltaTime, IWorldContext worldContext)
+
+    private float _size = 70f;
+    private float _max = 100f;
+    private float _min = -100f;
+    private float _dir1 = 1;
+    private float _dir2 = -1;
+    private float _speed = 10f;
+
+    private Actor _actor1;
+    private Actor _actor2;
+    private void OnInitialized(IWorldContext worldContext)
     {
         if (_initialized)
             return;
 
-        _initialized = true;
-
-        //Gracz z przypięta kamerą <- zmiana pozycji gracza zmienia pozycję kamery
-        worldContext.Ecs.CreateActor()
-            .With(Camera2DComponent.Default)
+        _actor1 = worldContext.Ecs.CreateActor()
             .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
             })
+            .With(Camera2DComponent.Default)
+            .With(new CameraOutputComponent
+            {
+                Viewport = new NormalizedViewport(0f, 0f, 0.5f, 0.5f)
+            })
             .With(new RectangleRenderer
             {
-                Size = new Vector2(5f, 5f),
+                Size = new Vector2(_size, _size),
                 Color = Color.Red,
-                DrawOrder = 0
-            });
+                Layer = 0
+            }).Build();
 
 
-        //powiedzmy minimapa
+        _actor2 = worldContext.Ecs.CreateActor()
+            .With(new Transform2D
+            {
+                Position = new Vector2(0f, 0f)
+            })
+            .With(Camera2DComponent.Default)
+            .With(new CameraOutputComponent
+            {
+                Viewport = new NormalizedViewport(0.5f, 0f, 0.5f, 0.5f)
+            })
+            .With(new RectangleRenderer
+            {
+                Size = new Vector2(_size, _size),
+                Color = Color.Blue,
+                Layer = 0
+            }).Build();
+
+
         worldContext.Ecs.CreateActor()
+            .With(new Transform2D
+            {
+                Position = new Vector2(0f, 0f)
+            })
             .With(new Camera2DComponent()
             {
-                Zoom = 1f,
-                RenderOrder = 1
+                Zoom = 1.5f
             })
-            .With(new Transform2D
+            .With(new CameraOutputComponent
             {
-                Position = new Vector2(0f, 0f)
-            })
-            .With(new RelativeViewport(0.3f,0f,0.3f,0.3f));
-        
-        // jakies gówno
-        worldContext.Ecs.CreateActor()
-            .With(new Transform2D
-            {
-                Position = new Vector2(0f, 0f)
-            })
-            .With(new RectangleRenderer
-            {
-                Size = new Vector2(30f, 30f),
-                Color = Color.Blue,
-                DrawOrder = -1
+                Viewport = new NormalizedViewport(0f, 0.5f, 1f, 0.5f)
             });
-    }
-}
+        
+        var columnCount = (int)MathF.Ceiling((_max - _min) / _size);
+        var rowCount = columnCount;
 
-public sealed class DebugRenderSystem : IRenderSystem
-{
-    public void Collect(IRenderQueue renderQueue, IWorldContext worldContext)
+        for (var row = 0; row < rowCount; row++)
+        {
+            for (var column = 0; column < columnCount; column++)
+            {
+                var position = new Vector2(
+                    _min + column * _size,
+                    _min + row * _size);
+
+                var isDark = (row + column) % 2 == 0;
+
+                worldContext.Ecs.CreateActor()
+                    .With(new Transform2D
+                    {
+                        Position = position
+                    })
+                    .With(new RectangleRenderer
+                    {
+                        Size = new Vector2(_size, _size),
+                        Color = isDark
+                            ? Color.White
+                            : Color.Gray,
+                        Layer = -1
+                    });
+            }
+        }
+        
+        _initialized = true;
+    }
+
+    public void Update(float deltaTime, IWorldContext world)
     {
-        //renderer.DrawRectangle(new Rectangle2D(300, 300, 400, 400), Color.Red);
+        OnInitialized(world);
+
+        foreach (var entity in world.Ecs.Queries.With<Transform2D>())
+        {
+            ref var transform = ref world.Ecs.Components.Get<Transform2D>(entity);
+
+            if (_actor1 == entity)
+            {
+                var movement = _speed * deltaTime * _dir1;
+                transform.Position.X += movement;
+
+                if (transform.Position.X > _max)
+                    _dir1 = -1;
+                
+                if (transform.Position.X < _min)
+                    _dir1 = 1;
+            }
+
+            if (_actor2 == entity)
+            {
+                transform.Position.Y += _speed * deltaTime * _dir2;
+
+                if (transform.Position.Y > _max)
+                    _dir2 = -1;
+                
+                if (transform.Position.Y < _min)
+                    _dir2 = 1;
+            }
+            
+        }
     }
 }

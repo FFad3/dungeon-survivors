@@ -24,7 +24,7 @@ internal interface IEngineTime
 internal sealed class EngineTime : IEngineTime
 {
     private readonly Stopwatch _stopwatch = new();
-    private float _previousFrameTime;
+    private double _previousFrameTime;
     public float DeltaTime { get; private set; }
 
     public void Start()
@@ -39,8 +39,11 @@ internal sealed class EngineTime : IEngineTime
         if (!_stopwatch.IsRunning)
             throw new InvalidOperationException("Engine time must be started before beginning a frame.");
 
-        var currentTime = (float)_stopwatch.Elapsed.TotalSeconds;
-        DeltaTime = currentTime - _previousFrameTime;
+        var currentTime = _stopwatch.Elapsed.TotalSeconds;
+        var elapsed = currentTime - _previousFrameTime;
         _previousFrameTime = currentTime;
+
+        elapsed = Math.Min(elapsed, 0.1);
+        DeltaTime = (float)elapsed;
     }
 }

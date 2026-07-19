@@ -12,6 +12,12 @@ public sealed class RaylibWindow : IWindow
         if (string.IsNullOrWhiteSpace(settings.Title))
             throw new ArgumentException("Window title cannot be empty.", nameof(settings));
 
+        Raylib_cs.Raylib.SetTargetFPS(144);
+        
+        Raylib_cs.Raylib.SetConfigFlags(
+            ConfigFlags.VSyncHint |
+            ConfigFlags.Msaa4xHint | ConfigFlags.HighDpiWindow);
+        
         Raylib_cs.Raylib.InitWindow(
             settings.Size.Width,
             settings.Size.Height,

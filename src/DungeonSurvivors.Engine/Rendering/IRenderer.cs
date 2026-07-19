@@ -64,5 +64,7 @@ public interface IRenderer
     /// </remarks>
     void EndFrame();
 
+    void DrawFrameRate(int x, int y);
+
     void DrawRectangle(in Rectangle2D rectangle, in Color color);
 }

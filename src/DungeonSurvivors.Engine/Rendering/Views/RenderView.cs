@@ -1,9 +1,22 @@
-using DungeonSurvivors.Engine.Rendering.Cameras;
+using DungeonSurvivors.Engine.Rendering.Commands;
 
-namespace DungeonSurvivors.Engine.Rendering.Views;
+namespace DungeonSurvivors.Engine.Rendering;
 
-public readonly record struct RenderView(Viewport Viewport, Camera2D? Camera)
+internal sealed class RenderView : IComparable<RenderView>
 {
-    public static RenderView World(in Viewport viewport, in Camera2D camera) => new(viewport, camera);
-    public static RenderView Screen(in Viewport viewport) => new(viewport, null);
+    internal RenderView(in RenderViewDescription description)
+    {
+        Description = description;
+    }
+
+    internal RenderViewDescription Description { get; }
+
+    internal RenderQueue Queue { get; } = new();
+
+    internal void Prepare() => Queue.Sort();
+
+    public int CompareTo(RenderView? other)
+        => other is null
+            ? 1
+            : Description.RenderOrder.CompareTo(other.Description.RenderOrder);
 }

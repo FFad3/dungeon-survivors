@@ -25,7 +25,6 @@ internal sealed class EngineLoop : IEngineLoop
     private readonly IEngineTime _engineTime;
     private readonly IWorldRuntime _world;
     private readonly IReadOnlyList<ISystem> _systems;
-    private readonly IReadOnlyList<IRenderSystem> _renderSystems;
 
     private readonly RenderPipeline _renderPipeline;
     private bool _stopRequested;
@@ -35,16 +34,14 @@ internal sealed class EngineLoop : IEngineLoop
         IRenderer renderer,
         IEngineTime engineTime,
         IWorldRuntime world,
-        IReadOnlyList<ISystem> systems,
-        IReadOnlyList<IRenderSystem> renderSystems)
+        IReadOnlyList<ISystem> systems)
     {
         _window = window;
         _renderer = renderer;
         _engineTime = engineTime;
         _systems = systems;
-        _renderSystems = renderSystems;
         _world = world;
-        _renderPipeline = new RenderPipeline(window, renderer, renderSystems);
+        _renderPipeline = new RenderPipeline(window, renderer);
     }
 
     public bool IsRunning { get; private set; }
@@ -98,7 +95,8 @@ internal sealed class EngineLoop : IEngineLoop
 
         // Update phase will be executed here.
 
-        _renderPipeline.RenderFrame(_world);
+        _renderPipeline.Render(_world);
         _world.EndFrame();
     }
 }
+

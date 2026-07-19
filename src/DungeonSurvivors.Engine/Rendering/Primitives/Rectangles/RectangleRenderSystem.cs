@@ -1,4 +1,5 @@
 using DungeonSurvivors.Engine.Geometry;
+using DungeonSurvivors.Engine.Rendering.Frames;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Worlds;
 
@@ -6,7 +7,7 @@ namespace DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 
 internal sealed class RectangleRenderSystem : IRenderSystem
 {
-    public void Collect(IRenderQueue renderQueue, IWorldContext worldContext)
+    public void Execute(IWorldContext worldContext, RenderContext context)
     {
         foreach (var entity in worldContext.Ecs.Queries.With<Transform2D, RectangleRenderer>())
         {
@@ -14,10 +15,10 @@ internal sealed class RectangleRenderSystem : IRenderSystem
             ref readonly var rectangleRenderer = ref worldContext.Ecs.Components.Get<RectangleRenderer>(entity);
 
             var topLeft = transform.Position - rectangleRenderer.Size * 0.5f;
-            
+
             var rectangle = new Rectangle2D(topLeft, rectangleRenderer.Size);
 
-            renderQueue.DrawRectangle(rectangle, rectangleRenderer.Color, rectangleRenderer.DrawOrder);
+            context.DrawRectangle(rectangle, rectangleRenderer.Color, rectangleRenderer.Layer);
         }
     }
 }
