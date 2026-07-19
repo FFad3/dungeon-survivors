@@ -1,8 +1,6 @@
-using System.Numerics;
 using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Views;
-using Raylib_cs;
 using Camera2D = DungeonSurvivors.Engine.Rendering.Cameras.Camera2D;
 using Color = System.Drawing.Color;
 using Rectangle = Raylib_cs.Rectangle;
@@ -78,6 +76,17 @@ public sealed class RaylibRendererV2 : IRenderer
             rectangle.Height);
 
         Raylib_cs.Raylib.DrawRectangleRec(nativeRectangle, ToNativeColor(color));
+    }
+    
+    public void DrawRectangleLines(in Rectangle2D rectangle,float thickness, in Color color)
+    {
+        var nativeRectangle = new Rectangle(
+            rectangle.X,
+            rectangle.Y,
+            rectangle.Width,
+            rectangle.Height);
+
+        Raylib_cs.Raylib.DrawRectangleLinesEx(nativeRectangle, thickness, ToNativeColor(color));
     }
 
     public void DrawCircle(in Circle2D circle, in Color color)

@@ -1,4 +1,5 @@
 using System.Drawing;
+using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Rendering.Commands;
 using DungeonSurvivors.Engine.Rendering.Pipeline;
 using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
@@ -47,6 +48,17 @@ internal sealed class RenderFrameExecutor
         var description = view.Description;
 
         _renderer.SetViewport(description.Viewport);
+        
+        _renderer.DrawRectangleLines(new Rectangle2D(
+            description.Viewport.X,
+            description.Viewport.Y,
+            description.Viewport.Width,
+            description.Viewport.Height
+            )
+            ,1f,
+            Color.Red
+            );
+        
         _renderer.BeginCamera(description.Camera);
 
         ExecuteCommands(view.Queue);

@@ -71,4 +71,5 @@ public interface IRenderer
     void DrawCircle(in Circle2D circle, in Color color);
 
     void DrawLine(in Line2D line, float thickness, in Color color);
+    void DrawRectangleLines(in Rectangle2D rectangle, float thickness, in Color color);
 }
