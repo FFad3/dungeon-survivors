@@ -16,7 +16,7 @@ internal sealed class EngineRuntime
 
     private readonly IWindow _window;
     private readonly IGraphicsDevice _graphics;
-    private readonly IInput _input;
+    //private readonly IInput _input;
 
     private readonly Clock _clock;
     private readonly World _world;
@@ -30,7 +30,7 @@ internal sealed class EngineRuntime
         GameDefinition gameDefinition,
         IWindow window,
         IGraphicsDevice graphics,
-        IInput input,
+        //IInput input,
         Clock clock,
         World world,
         SceneManager sceneManager
@@ -40,7 +40,7 @@ internal sealed class EngineRuntime
         _gameDefinition = gameDefinition;
         _window = window;
         _graphics = graphics;
-        _input = input;
+        //_input = input;
         _clock = clock;
         _world = world;
         _sceneManager = sceneManager;
@@ -94,6 +94,6 @@ internal sealed class EngineRuntime
 
     private void Tick()
     {
-        var inputSnapshot = _input.Capture();
+        //var inputSnapshot = _input.Capture();
     }
 }

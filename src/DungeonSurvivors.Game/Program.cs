@@ -1,6 +1,7 @@
 ﻿using System.Numerics;
 using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.Platform.Raylib;
+using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 using DungeonSurvivors.Engine.Rendering.Views;
@@ -17,8 +18,9 @@ ISystem[] systems =
 
 
 using var window = new RaylibWindow(new WindowSettings());
+using var inputDevice = new RaylibInputDevice();
 var renderer = new RaylibRendererV2();
-var host = Engine.Create(window, renderer, systems);
+var host = Engine.Create(window, renderer,inputDevice, systems);
 host.Run();
 
 

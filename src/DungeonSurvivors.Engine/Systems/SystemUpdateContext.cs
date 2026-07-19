@@ -1,4 +1,4 @@
-using DungeonSurvivors.Engine.Input_Artur;
+using DungeonSurvivors.Engine.Inputs.Snapshots;
 using DungeonSurvivors.Engine.Worlds;
 
 namespace DungeonSurvivors.Engine.Systems;

@@ -1,3 +1,4 @@
+using DungeonSurvivors.Engine.Inputs;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Pipeline;
 using DungeonSurvivors.Engine.Windowing;
@@ -22,6 +23,7 @@ internal sealed class EngineLoop : IEngineLoop
 {
     private readonly IWindow _window;
     private readonly IRenderer _renderer;
+    private readonly Input _input;
     private readonly IEngineTime _engineTime;
     private readonly IWorldRuntime _world;
     private readonly IReadOnlyList<ISystem> _systems;
@@ -29,15 +31,16 @@ internal sealed class EngineLoop : IEngineLoop
     private readonly RenderPipeline _renderPipeline;
     private bool _stopRequested;
 
-    public EngineLoop(
-        IWindow window,
+    public EngineLoop(IWindow window,
         IRenderer renderer,
+        Input input,
         IEngineTime engineTime,
         IWorldRuntime world,
         IReadOnlyList<ISystem> systems)
     {
         _window = window;
         _renderer = renderer;
+        _input = input;
         _engineTime = engineTime;
         _systems = systems;
         _world = world;
@@ -85,9 +88,10 @@ internal sealed class EngineLoop : IEngineLoop
 
     private void ExecuteFrame(float deltaTime)
     {
+        var inputSnapshot = _input.Capture();
+
         foreach (var system in _systems)
             system.Update(deltaTime, _world);
-
 
         // Input phase will be executed here.
 
@@ -99,4 +103,3 @@ internal sealed class EngineLoop : IEngineLoop
         _world.EndFrame();
     }
 }
-
