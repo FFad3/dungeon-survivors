@@ -3,6 +3,8 @@ using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.Platform.Raylib;
 using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
 using DungeonSurvivors.Engine.Rendering.Cameras;
+using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
+using DungeonSurvivors.Engine.Rendering.Primitives.Lines;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Transforms;
@@ -52,12 +54,21 @@ public sealed class ExampleSceneSystem : ISystem
             {
                 Viewport = new NormalizedViewport(0f, 0f, 0.5f, 0.5f)
             })
-            .With(new RectangleRenderer
+            .With(new CircleRenderer()
             {
-                Size = new Vector2(_size, _size),
+                Radius = _size/2f,
                 Color = Color.Red,
                 Layer = 0
-            }).Build();
+            })
+            .With(new LineRenderer()
+            {
+                Start = new Vector2(0, 0),
+                End = new Vector2(_size/2f, _size/2f),
+                Thickness = 3f,
+                Color = Color.Blue,
+                Layer = 0
+            })
+            .Build();
 
 
         _actor2 = worldContext.Ecs.CreateActor()
@@ -70,12 +81,21 @@ public sealed class ExampleSceneSystem : ISystem
             {
                 Viewport = new NormalizedViewport(0.5f, 0f, 0.5f, 0.5f)
             })
-            .With(new RectangleRenderer
+            .With(new RectangleRenderer()
             {
-                Size = new Vector2(_size, _size),
+                Size =  new Vector2(_size, _size),
                 Color = Color.Blue,
                 Layer = 0
-            }).Build();
+            })
+            .With(new LineRenderer()
+            {
+                Start = new Vector2(0, 0),
+                End = new Vector2(_size/2f, _size/2f),
+                Thickness = 3f,
+                Color = Color.Red,
+                Layer = 0
+            })
+            .Build();
 
 
         worldContext.Ecs.CreateActor()

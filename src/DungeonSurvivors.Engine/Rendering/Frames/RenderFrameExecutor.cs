@@ -1,6 +1,8 @@
 using System.Drawing;
 using DungeonSurvivors.Engine.Rendering.Commands;
 using DungeonSurvivors.Engine.Rendering.Pipeline;
+using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
+using DungeonSurvivors.Engine.Rendering.Primitives.Lines;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Windowing;
@@ -66,7 +68,20 @@ internal sealed class RenderFrameExecutor
         {
             ref readonly var command = ref queue.Get<DrawRectangleCommand>(commandReference);
             _renderer.DrawRectangle(command.Rectangle, command.Color);
-
+            return;
+        }
+        
+        if (commandReference.Type == typeof(DrawCircleCommand))
+        {
+            ref readonly var command = ref queue.Get<DrawCircleCommand>(commandReference);
+            _renderer.DrawCircle(command.Circle, command.Color);
+            return;
+        }
+        
+        if (commandReference.Type == typeof(DrawLineCommand))
+        {
+            ref readonly var command = ref queue.Get<DrawLineCommand>(commandReference);
+            _renderer.DrawLine(command.Line,command.Thickness, command.Color);
             return;
         }
 

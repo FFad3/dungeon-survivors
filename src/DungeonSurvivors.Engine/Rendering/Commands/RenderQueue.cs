@@ -2,6 +2,8 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Rendering.Pipeline;
+using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
+using DungeonSurvivors.Engine.Rendering.Primitives.Lines;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 
 namespace DungeonSurvivors.Engine.Rendering.Commands;
@@ -19,6 +21,12 @@ internal sealed class RenderQueue : IRenderQueue
     public void DrawRectangle(in Rectangle2D rectangle, in Color color, int drawOrder = 0)
         => Add(new DrawRectangleCommand(rectangle, color), drawOrder);
 
+    public void DrawCircle(in Circle2D circle, in Color color, int drawOrder = 0)
+        => Add(new DrawCircleCommand(circle, color), drawOrder);
+
+    public void DrawLine(in Line2D line, float thickness, in Color color, int drawOrder = 0)
+        => Add(new DrawLineCommand(line, thickness,color), drawOrder);
+    
 
     internal ref readonly TCommand Get<TCommand>(in RenderCommandRef commandReference) where TCommand : struct, IRenderCommand
     {

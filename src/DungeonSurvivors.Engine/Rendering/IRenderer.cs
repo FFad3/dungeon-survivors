@@ -67,4 +67,8 @@ public interface IRenderer
     void DrawFrameRate(int x, int y);
 
     void DrawRectangle(in Rectangle2D rectangle, in Color color);
+
+    void DrawCircle(in Circle2D circle, in Color color);
+
+    void DrawLine(in Line2D line, float thickness, in Color color);
 }

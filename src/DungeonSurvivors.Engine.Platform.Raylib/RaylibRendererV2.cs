@@ -78,8 +78,13 @@ public sealed class RaylibRendererV2 : IRenderer
             rectangle.Height);
 
         Raylib_cs.Raylib.DrawRectangleRec(nativeRectangle, ToNativeColor(color));
-        //Raylib_cs.Raylib.DrawCircleV(new Vector2(rectangle.X + rectangle.Width/2f, rectangle.Y + rectangle.Width/2f),30f, ToNativeColor(color));
     }
+
+    public void DrawCircle(in Circle2D circle, in Color color)
+        => Raylib_cs.Raylib.DrawCircleV(circle.Center, circle.Radius, ToNativeColor(color));
+
+    public void DrawLine(in Line2D line, float thickness, in Color color)
+        => Raylib_cs.Raylib.DrawLineEx(line.Start, line.End, thickness, ToNativeColor(color));
 
     private static Raylib_cs.Color ToNativeColor(in Color color)
         => new(
