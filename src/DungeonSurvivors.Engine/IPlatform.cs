@@ -8,5 +8,5 @@ public interface IPlatform
 {
     IWindowFactory Windows { get; }
     IGraphicsDeviceFactory Graphics { get; }
-   // IInputDeviceFactory Devices { get; }
+    IInputDeviceFactory Devices { get; }
 }

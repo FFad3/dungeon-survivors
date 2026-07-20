@@ -1,5 +1,7 @@
 using System.Drawing;
 using DungeonSurvivors.Engine.Graphics;
+using DungeonSurvivors.Engine.Inputs.Devices;
+using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Windowing;
@@ -12,12 +14,18 @@ public class RaylibPlatform : IPlatform
 
     //TODO: learn wtf is even graphics device vs renderer how to build any of them for our engine
     public IGraphicsDeviceFactory Graphics { get; } = new RaylibGraphicsDeviceFactory();
-    //public IInputDeviceFactory Devices { get; } = new RaylibInputDeviceFactory();
+
+    public IInputDeviceFactory Devices { get; } = new RaylibInputDeviceFactory();
 }
 
 internal sealed class RaylibGraphicsDeviceFactory : IGraphicsDeviceFactory
 {
     public IGraphicsDevice Create(IWindow window) => new RaylibGraphicsDevice();
+}
+
+internal sealed class RaylibInputDeviceFactory : IInputDeviceFactory
+{
+    public IInputDevice Create() => new RaylibInputDevice();
 }
 
 internal sealed class RaylibGraphicsDevice : IGraphicsDevice

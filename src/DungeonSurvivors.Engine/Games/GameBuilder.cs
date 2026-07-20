@@ -5,14 +5,14 @@ namespace DungeonSurvivors.Engine.Games;
 internal sealed class GameBuilder : IGameBuilder
 {
     private readonly SceneRegistryBuilder _sceneRegistryBuilder = new();
-    private readonly SystemRegistryBuilder _systemRegistryBuilder = new();
+    private readonly SystemScheduleBuilder _systemScheduleBuilder = new();
 
     private SceneId? _initialSceneId;
     private bool _isBuilt;
 
     public ISceneRegistryBuilder Scenes => _sceneRegistryBuilder;
 
-    public ISystemRegistryBuilder Systems => _systemRegistryBuilder;
+    public ISystemScheduleBuilder Systems => _systemScheduleBuilder;
     
     internal GameDefinition Build()
     {
@@ -32,7 +32,7 @@ internal sealed class GameBuilder : IGameBuilder
                 $"Initial scene '{initialSceneId}' is not registered.");
         }
 
-        var systems = _systemRegistryBuilder.Build();
+        var systems = _systemScheduleBuilder.Build();
 
         _isBuilt = true;
 

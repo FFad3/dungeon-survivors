@@ -6,4 +6,4 @@ namespace DungeonSurvivors.Engine.Games;
 internal sealed record GameDefinition(
     SceneId InitialScene,
     ISceneRegistry Scenes,
-    ISystemRegistry Systems);
+    ISystemScheduler Systems);

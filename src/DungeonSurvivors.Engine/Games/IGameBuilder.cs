@@ -6,7 +6,7 @@ public interface IGameBuilder
 {
     ISceneRegistryBuilder Scenes { get; }
 
-    ISystemRegistryBuilder Systems { get; }
+    ISystemScheduleBuilder Systems { get; }
 
     void UseInitialScene(SceneId sceneId);
 }

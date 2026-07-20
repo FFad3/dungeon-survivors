@@ -21,12 +21,12 @@ public static class Engine
         // Platform resources.
         var window = platform.Windows.Create(settings.Window);
         using var graphics = platform.Graphics.Create(window);
-        //using var inputDevice = platform.Devices.Create();
+        using var inputDevice = platform.Devices.Create();
 
         // Internal engine resources.
         var world = new World();
         var clock = new Clock();
-        var input = new Input(null!);
+        var input = new Input(inputDevice);
 
         using var scenes = new SceneManager(
             loggerFactory.CreateLogger<SceneManager>(),
@@ -38,7 +38,7 @@ public static class Engine
             gameDefinition,
             window,
             graphics,
-            //input,
+            input,
             clock,
             world,
             scenes

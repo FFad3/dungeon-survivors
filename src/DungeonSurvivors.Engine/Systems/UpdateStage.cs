@@ -6,5 +6,5 @@ public enum UpdateStage
     FixedUpdate,
     Update,
     LateUpdate,
-    Render
+    Render //Potencjalnie do usuniecia
 }

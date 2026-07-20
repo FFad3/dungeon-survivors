@@ -16,6 +16,6 @@ public readonly struct SystemUpdateContext
     }
 
     public IWorldContext WorldContext { get; }
-    public InputSnapshot Input { get; }
+    public InputSnapshot Input { get; } // Potencjalnie do usuniecia, w przyszlosci przepiac caly input w intencje, na teraz mysle ze whatever
     public float DeltaTime { get; }
 }
