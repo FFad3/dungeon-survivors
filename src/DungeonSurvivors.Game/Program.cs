@@ -21,7 +21,7 @@ ISystem[] systems =
 
 using var window = new RaylibWindow(new WindowSettings());
 using var inputDevice = new RaylibInputDevice();
-var renderer = new RaylibRendererV2();
+var renderer = new RaylibRenderer();
 var host = Engine.Create(window, renderer,inputDevice, systems);
 host.Run();
 
