@@ -1,6 +1,7 @@
 using DungeonSurvivors.Engine.Inputs;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Pipeline;
+using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
 
@@ -21,14 +22,21 @@ internal interface IEngineLoop
 
 internal sealed class EngineLoop : IEngineLoop
 {
+    /// <summary>Constant simulation step for the <see cref="UpdateStage.FixedUpdate"/> stage.</summary>
+    private const float FixedTimeStep = 1f / 60f;
+
+    /// <summary>Upper bound on fixed steps per frame, guarding against the spiral of death.</summary>
+    private const int MaxFixedSteps = 5;
+
     private readonly IWindow _window;
     private readonly IRenderer _renderer;
     private readonly Input _input;
     private readonly IEngineTime _engineTime;
     private readonly IWorldRuntime _world;
-    private readonly IReadOnlyList<ISystem> _systems;
+    private readonly ISystemScheduler _systems;
 
     private readonly RenderPipeline _renderPipeline;
+    private float _accumulator;
     private bool _stopRequested;
 
     public EngineLoop(IWindow window,
@@ -36,7 +44,7 @@ internal sealed class EngineLoop : IEngineLoop
         Input input,
         IEngineTime engineTime,
         IWorldRuntime world,
-        IReadOnlyList<ISystem> systems)
+        ISystemScheduler systems)
     {
         _window = window;
         _renderer = renderer;
@@ -88,18 +96,38 @@ internal sealed class EngineLoop : IEngineLoop
 
     private void ExecuteFrame(float deltaTime)
     {
-        var inputSnapshot = _input.Capture();
+        // Advance the input frame state exactly once; stages then read the
+        // current snapshot through _input.Current.
+        _input.Capture();
 
-        foreach (var system in _systems)
-            system.Update(deltaTime, _world);
+        // Input — variable cadence, once per frame.
+        RunStage(UpdateStage.Input, deltaTime);
 
-        // Input phase will be executed here.
+        // FixedUpdate — fixed cadence. The accumulator advances the simulation
+        // in constant steps regardless of frame rate, so physics stays
+        // deterministic. MaxFixedSteps caps catch-up to avoid the spiral of death.
+        _accumulator += deltaTime;
 
-        // Fixed update phase will be executed here.
+        var steps = 0;
+        while (_accumulator >= FixedTimeStep && steps < MaxFixedSteps)
+        {
+            RunStage(UpdateStage.FixedUpdate, FixedTimeStep);
+            _accumulator -= FixedTimeStep;
+            steps++;
+        }
 
-        // Update phase will be executed here.
+        // Update / LateUpdate — variable cadence, once per frame.
+        RunStage(UpdateStage.Update, deltaTime);
+        RunStage(UpdateStage.LateUpdate, deltaTime);
 
+        // Rendering is driven by the pipeline, not a system stage.
         _renderPipeline.Render(_world);
         _world.EndFrame();
+    }
+
+    private void RunStage(UpdateStage stage, float deltaTime)
+    {
+        var context = new SystemUpdateContext(_world, _input.Current, deltaTime);
+        _systems.Get(stage).Execute(in context);
     }
 }

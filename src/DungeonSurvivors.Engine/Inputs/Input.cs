@@ -36,6 +36,11 @@ public sealed class Input
         _snapshot = new InputSnapshot(_keyboard, _mouse);
     }
 
+    /// <summary>
+    /// The most recently captured snapshot, without advancing the frame state.
+    /// </summary>
+    public InputSnapshot Current => _snapshot;
+
     public InputSnapshot Capture()
     {
         var previousKeyboard = _currentKeyboard;
