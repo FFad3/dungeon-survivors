@@ -1,6 +1,7 @@
 ﻿using System.Numerics;
 using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.Geometry;
+using DungeonSurvivors.Engine.Inputs.Snapshots;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Platform.Raylib;
 using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
@@ -24,8 +25,10 @@ var renderer = new RaylibRenderer(assets);
 
 var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
 {
-    systems.Add(new SpriteAnimationSystem(), UpdateStage.Update);
+    // Game logic (movement, which drives the animator) runs before the
+    // animation system advances, so Playing is up to date for this frame.
     systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
+    systems.Add(new SpriteAnimationSystem(), UpdateStage.Update);
 });
 
 host.Run();
@@ -44,6 +47,9 @@ public sealed class ExampleSceneSystem : IGameSystem
 
     private Actor _actor1;
     private Actor _actor2;
+    private Actor _ranger;
+    private readonly float _rangerSpeed = 60f;
+
     private void OnInitialized(in SystemUpdateContext context)
     {
         if (_initialized)
@@ -151,9 +157,14 @@ public sealed class ExampleSceneSystem : IGameSystem
         // Load the baked ranger atlas and play its animation. The animation
         // system advances the animator and writes the current frame into the
         // SpriteRenderer each update.
-        var rangerAtlas = context.Assets.LoadAtlas("assets/ranger.atlas.json");
+        var rangerAtlas = context.Assets.LoadAtlas("assets/textures/ranger.atlas.json");
         var rangerWalk = rangerAtlas.GetAnimation("default");
-        worldContext.Ecs.CreateActor()
+
+        // Start idle: the animator is paused and only plays while the ranger moves.
+        var rangerAnimator = SpriteAnimator.Play(rangerWalk);
+        rangerAnimator.Playing = false;
+
+        _ranger = worldContext.Ecs.CreateActor()
             .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
@@ -165,14 +176,55 @@ public sealed class ExampleSceneSystem : IGameSystem
                 Tint = Color.White,
                 Layer = 1
             })
-            .With(SpriteAnimator.Play(rangerWalk));
+            .With(rangerAnimator)
+            .Build();
 
         _initialized = true;
+    }
+
+    // Moves the ranger from keyboard input and gates its walk animation:
+    // the animator only plays while there is movement, and snaps back to the
+    // idle (first) frame the moment the ranger stops.
+    private void UpdateRanger(in SystemUpdateContext context)
+    {
+        var ecs = context.World.Ecs;
+        var keyboard = context.Input.Keyboard;
+
+        var direction = Vector2.Zero;
+        if (keyboard.IsKeyDown(Key.W) || keyboard.IsKeyDown(Key.Up)) direction.Y -= 1f;
+        if (keyboard.IsKeyDown(Key.S) || keyboard.IsKeyDown(Key.Down)) direction.Y += 1f;
+        if (keyboard.IsKeyDown(Key.A) || keyboard.IsKeyDown(Key.Left)) direction.X -= 1f;
+        if (keyboard.IsKeyDown(Key.D) || keyboard.IsKeyDown(Key.Right)) direction.X += 1f;
+
+        ref var transform = ref ecs.Components.Get<Transform2D>(_ranger);
+        ref var animator = ref ecs.Components.Get<SpriteAnimator>(_ranger);
+
+        var isMoving = direction != Vector2.Zero;
+        if (isMoving)
+        {
+            transform.Position += Vector2.Normalize(direction) * _rangerSpeed * context.DeltaTime;
+            animator.Playing = true;
+        }
+        else if (animator.Playing)
+        {
+            // Just stopped — freeze on the idle frame.
+            animator.Playing = false;
+            animator.FrameIndex = 0;
+            animator.Elapsed = 0f;
+
+            if (animator.Clip is not null)
+            {
+                ref var renderer = ref ecs.Components.Get<SpriteRenderer>(_ranger);
+                renderer.Sprite = animator.Clip.Frames[0];
+            }
+        }
     }
 
     public void Update(in SystemUpdateContext context)
     {
         OnInitialized(in context);
+
+        UpdateRanger(in context);
 
         foreach (var entity in context.World.Ecs.Queries.With<Transform2D>())
         {
