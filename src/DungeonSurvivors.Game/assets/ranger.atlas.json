@@ -1,0 +1,59 @@
+{
+  "texture": "ranger.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "regions": [
+    {
+      "name": "ranger_0",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "ranger_1",
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "ranger_2",
+      "x": 0,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "ranger_3",
+      "x": 64,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    }
+  ],
+  "animations": [
+    {
+      "name": "default",
+      "loop": true,
+      "frames": [
+        {
+          "region": "ranger_0",
+          "duration": 0.13
+        },
+        {
+          "region": "ranger_1",
+          "duration": 0.13
+        },
+        {
+          "region": "ranger_2",
+          "duration": 0.13
+        },
+        {
+          "region": "ranger_3",
+          "duration": 0.13
+        }
+      ]
+    }
+  ]
+}

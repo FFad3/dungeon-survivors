@@ -1,4 +1,5 @@
 using System.Drawing;
+using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Views;
@@ -72,4 +73,14 @@ public interface IRenderer
 
     void DrawLine(in Line2D line, float thickness, in Color color);
     void DrawRectangleLines(in Rectangle2D rectangle, float thickness, in Color color);
+
+    /// <summary>
+    /// Draws a sub-rectangle of a texture into a destination rectangle, tinted.
+    /// The texture is identified by an opaque handle the renderer resolves internally.
+    /// </summary>
+    void DrawSprite(
+        in TextureHandle texture,
+        in Rectangle2D source,
+        in Rectangle2D destination,
+        in Color tint);
 }

@@ -1,3 +1,5 @@
+using System.Numerics;
+using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Views;
@@ -9,10 +11,17 @@ namespace DungeonSurvivors.Engine.Platform.Raylib;
 
 public sealed class RaylibRenderer : IRenderer
 {
+    private readonly RaylibAssetManager _assets;
+
     private Viewport? _viewport;
     private bool ViewportActive => _viewport.HasValue;
     private bool _cameraActive;
-    
+
+    public RaylibRenderer(RaylibAssetManager assets)
+    {
+        _assets = assets;
+    }
+
     public void BeginFrame() => Raylib_cs.Raylib.BeginDrawing();
     public void Clear(Color color) => Raylib_cs.Raylib.ClearBackground(ToNativeColor(color));
 
@@ -94,6 +103,30 @@ public sealed class RaylibRenderer : IRenderer
 
     public void DrawLine(in Line2D line, float thickness, in Color color)
         => Raylib_cs.Raylib.DrawLineEx(line.Start, line.End, thickness, ToNativeColor(color));
+
+    public void DrawSprite(
+        in TextureHandle texture,
+        in Rectangle2D source,
+        in Rectangle2D destination,
+        in Color tint)
+    {
+        var nativeTexture = _assets.Resolve(texture);
+
+        var sourceRectangle = new Rectangle(source.X, source.Y, source.Width, source.Height);
+        var destinationRectangle = new Rectangle(
+            destination.X,
+            destination.Y,
+            destination.Width,
+            destination.Height);
+
+        Raylib_cs.Raylib.DrawTexturePro(
+            nativeTexture,
+            sourceRectangle,
+            destinationRectangle,
+            Vector2.Zero,
+            0f,
+            ToNativeColor(tint));
+    }
 
     private static Raylib_cs.Color ToNativeColor(in Color color)
         => new(

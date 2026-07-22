@@ -1,4 +1,5 @@
 using System.Drawing;
+using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Geometry;
 
 namespace DungeonSurvivors.Engine.Rendering.Frames;
@@ -33,6 +34,19 @@ public sealed class RenderContext
         foreach (var view in _frame.Views)
         {
             view.Queue.DrawCircle(circle, circleRendererColor, circleRendererDrawOrder);
+        }
+    }
+
+    public void DrawSprite(
+        in TextureHandle texture,
+        in Rectangle2D source,
+        in Rectangle2D destination,
+        in Color tint,
+        int drawOrder = 0)
+    {
+        foreach (var view in _frame.Views)
+        {
+            view.Queue.DrawSprite(texture, source, destination, tint, drawOrder);
         }
     }
 }

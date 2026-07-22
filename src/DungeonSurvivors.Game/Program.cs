@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using DungeonSurvivors.Engine.Core;
+using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Platform.Raylib;
 using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
@@ -7,6 +8,7 @@ using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
 using DungeonSurvivors.Engine.Rendering.Primitives.Lines;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
+using DungeonSurvivors.Engine.Rendering.Sprites;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Windowing;
@@ -16,9 +18,10 @@ using Color = System.Drawing.Color;
 
 using var window = new RaylibWindow(new WindowSettings());
 using var inputDevice = new RaylibInputDevice();
-var renderer = new RaylibRenderer();
+using var assets = new RaylibAssetManager();
+var renderer = new RaylibRenderer(assets);
 
-var host = Engine.Create(window, renderer, inputDevice, systems =>
+var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
 {
     systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
 });
@@ -39,10 +42,12 @@ public sealed class ExampleSceneSystem : IGameSystem
 
     private Actor _actor1;
     private Actor _actor2;
-    private void OnInitialized(IWorldContext worldContext)
+    private void OnInitialized(in SystemUpdateContext context)
     {
         if (_initialized)
             return;
+
+        var worldContext = context.World;
 
         _actor1 = worldContext.Ecs.CreateActor()
             .With(new Transform2D
@@ -140,13 +145,30 @@ public sealed class ExampleSceneSystem : IGameSystem
                     });
             }
         }
-        
+
+        // Etap 1: load the baked ranger sheet and show its first frame (64x64).
+        // Atlas parsing + animation come in later stages; for now the source
+        // rect is the top-left cell of the 2x2 sheet.
+        var rangerTexture = context.Assets.LoadTexture("assets/ranger.png");
+        worldContext.Ecs.CreateActor()
+            .With(new Transform2D
+            {
+                Position = new Vector2(0f, 0f)
+            })
+            .With(new SpriteRenderer
+            {
+                Sprite = new Sprite(rangerTexture, new Rectangle2D(0f, 0f, 64f, 64f)),
+                Size = new Vector2(64f, 64f),
+                Tint = Color.White,
+                Layer = 1
+            });
+
         _initialized = true;
     }
 
     public void Update(in SystemUpdateContext context)
     {
-        OnInitialized(context.World);
+        OnInitialized(in context);
 
         foreach (var entity in context.World.Ecs.Queries.With<Transform2D>())
         {
