@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Build-time sprite importer. Bakes source art into a packed sprite-sheet PNG
+    plus an atlas.json the game loads: either an animated GIF, or a character
+    folder (animations/<Anim>/<dir>/frame_*.png + rotations/*.png).
+    Not shipped with the game; run manually or from CI.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>spriteimport</AssemblyName>
+    <RootNamespace>DungeonSurvivors.Tools.SpriteImport</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
+  </ItemGroup>
+
+</Project>

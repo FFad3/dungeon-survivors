@@ -1,3 +1,4 @@
+using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Inputs;
 using DungeonSurvivors.Engine.Inputs.Devices;
 using DungeonSurvivors.Engine.Rendering;
@@ -13,8 +14,10 @@ public static class Engine
         IWindow window,
         IRenderer renderer,
         IInputDevice inputDevice,
+        IAssetManager assets,
         Action<ISystemScheduleBuilder> configureSystems)
     {
+        ArgumentNullException.ThrowIfNull(assets);
         ArgumentNullException.ThrowIfNull(configureSystems);
 
         var engineTime = new EngineTime();
@@ -31,6 +34,7 @@ public static class Engine
             input,
             engineTime,
             world,
+            assets,
             scheduler);
 
         return new EngineHost(engineLoop);

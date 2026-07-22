@@ -1,11 +1,15 @@
 ﻿using System.Numerics;
 using DungeonSurvivors.Engine.Core;
+using DungeonSurvivors.Engine.Geometry;
+using DungeonSurvivors.Engine.Inputs.Snapshots;
 using DungeonSurvivors.Engine.Platform.Raylib;
 using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
 using DungeonSurvivors.Engine.Rendering.Primitives.Lines;
+using DungeonSurvivors.Engine.Rendering.Animation;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
+using DungeonSurvivors.Engine.Rendering.Sprites;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Transforms;
@@ -16,17 +20,21 @@ using Color = System.Drawing.Color;
 
 using var window = new RaylibWindow(new WindowSettings());
 using var inputDevice = new RaylibInputDevice();
-var renderer = new RaylibRenderer();
+using var assets = new RaylibTextureAssetManager();
+var renderer = new RaylibRenderer(assets);
 
-var host = Engine.Create(window, renderer, inputDevice, systems =>
+var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
 {
+    // Game logic (movement, which drives the animator) runs before the
+    // animation system advances, so Playing is up to date for this frame.
     systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
+    systems.Add(new SpriteAnimationSystem(), UpdateStage.Update);
 });
 
 host.Run();
 
 
-public sealed class ExampleSceneSystem : IGameSystem
+public sealed class ExampleSceneSystem : ISystem
 {
     private bool _initialized;
 
@@ -39,10 +47,17 @@ public sealed class ExampleSceneSystem : IGameSystem
 
     private Actor _actor1;
     private Actor _actor2;
-    private void OnInitialized(IWorld world)
+    private Actor _ranger;
+    private SpriteAtlas _rangerAtlas = null!;
+    private string _facing = "south";
+    private readonly float _rangerSpeed = 60f;
+
+    private void OnInitialized(in SystemUpdateContext context)
     {
         if (_initialized)
             return;
+
+        var world = context.World;
 
         _actor1 = world.Actors.CreateActor()
             .With(new Transform2D
@@ -142,13 +157,75 @@ public sealed class ExampleSceneSystem : IGameSystem
                     .Build();
             }
         }
-        
+
+        // Load the baked ranger-scout atlas. It carries directional clips
+        // (Breathing_Idle / Running x east/north/south/west); UpdateRanger picks
+        // the right one each frame from movement + facing.
+        _rangerAtlas = context.Assets.Load<SpriteAtlas>("assets/textures/ranger_scout.atlas.json");
+        var idle = _rangerAtlas.GetAnimation($"Breathing_Idle_{_facing}");
+
+        _ranger = world.Actors.CreateActor()
+            .With(new Transform2D
+            {
+                Position = new Vector2(0f, 0f)
+            })
+            .With(new SpriteRenderer
+            {
+                Sprite = idle.Frames[0],
+                Size = new Vector2(88f, 88f),
+                Tint = Color.White,
+                Layer = 1
+            })
+            .With(SpriteAnimator.Play(idle))
+            .Build();
+
         _initialized = true;
+    }
+
+    // Moves the ranger from keyboard input and drives its animation: the facing
+    // follows the movement direction, and the clip switches between Running
+    // (while moving) and Breathing_Idle (while stopped) for that facing.
+    private void UpdateRanger(in SystemUpdateContext context)
+    {
+        var actors = context.World.Actors;
+        var keyboard = context.Input.Keyboard;
+
+        var direction = Vector2.Zero;
+        if (keyboard.IsKeyDown(Key.W) || keyboard.IsKeyDown(Key.Up)) direction.Y -= 1f;
+        if (keyboard.IsKeyDown(Key.S) || keyboard.IsKeyDown(Key.Down)) direction.Y += 1f;
+        if (keyboard.IsKeyDown(Key.A) || keyboard.IsKeyDown(Key.Left)) direction.X -= 1f;
+        if (keyboard.IsKeyDown(Key.D) || keyboard.IsKeyDown(Key.Right)) direction.X += 1f;
+
+        ref var transform = ref actors.Get<Transform2D>(_ranger);
+        ref var animator = ref actors.Get<SpriteAnimator>(_ranger);
+
+        var isMoving = direction != Vector2.Zero;
+        if (isMoving)
+        {
+            transform.Position += Vector2.Normalize(direction) * _rangerSpeed * context.DeltaTime;
+            _facing = FacingFrom(direction);
+        }
+
+        // Only Running is gated on movement; idle plays its own breathing clip.
+        var state = isMoving ? "Running" : "Breathing_Idle";
+        animator.Switch(_rangerAtlas.GetAnimation($"{state}_{_facing}"));
+    }
+
+    // Snaps a movement vector to one of the four baked facings. Screen space:
+    // north is up (-Y), south is down (+Y).
+    private static string FacingFrom(Vector2 direction)
+    {
+        if (MathF.Abs(direction.X) >= MathF.Abs(direction.Y))
+            return direction.X >= 0f ? "east" : "west";
+
+        return direction.Y >= 0f ? "south" : "north";
     }
 
     public void Update(in SystemUpdateContext context)
     {
-        OnInitialized(context.World);
+        OnInitialized(in context);
+
+        UpdateRanger(in context);
 
         foreach (var view in context.World.Actors.Query<Transform2D>())
         {

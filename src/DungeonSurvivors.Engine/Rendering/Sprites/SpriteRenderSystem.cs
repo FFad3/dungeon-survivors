@@ -1,0 +1,29 @@
+using DungeonSurvivors.Engine.Geometry;
+using DungeonSurvivors.Engine.Rendering.Frames;
+using DungeonSurvivors.Engine.Transforms;
+using DungeonSurvivors.Engine.Worlds;
+
+namespace DungeonSurvivors.Engine.Rendering.Sprites;
+
+internal sealed class SpriteRenderSystem : IRenderSystem
+{
+    public void Execute(IWorld world, RenderContext context)
+    {
+        foreach (var view in world.Actors.Query<Transform2D, SpriteRenderer>())
+        {
+            ref readonly var transform = ref view.Get<Transform2D>();
+            ref readonly var spriteRenderer = ref view.Get<SpriteRenderer>();
+
+            // Centre the sprite on the transform, matching RectangleRenderSystem.
+            var topLeft = transform.Position - spriteRenderer.Size * 0.5f;
+            var destination = new Rectangle2D(topLeft, spriteRenderer.Size);
+
+            context.DrawSprite(
+                spriteRenderer.Sprite.Texture,
+                spriteRenderer.Sprite.Source,
+                destination,
+                spriteRenderer.Tint,
+                spriteRenderer.Layer);
+        }
+    }
+}

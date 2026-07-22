@@ -7,7 +7,7 @@ internal sealed class SystemScheduleBuilder : ISystemScheduleBuilder
     private bool _isBuilt;
 
     public void Add(
-        IGameSystem system,
+        ISystem system,
         UpdateStage stage,
         int order = 0)
     {
