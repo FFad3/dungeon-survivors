@@ -10,15 +10,15 @@ namespace DungeonSurvivors.Engine.Systems;
 /// </summary>
 internal sealed class SystemSchedule
 {
-    private readonly IGameSystem[] _systems;
+    private readonly IEngineSystem[] _systems;
 
-    public SystemSchedule(IGameSystem[] systems) => _systems = systems;
+    public SystemSchedule(IEngineSystem[] systems) => _systems = systems;
 
     public bool IsEmpty => _systems.Length == 0;
 
     public void Execute(in SystemUpdateContext context)
     {
-        foreach (IGameSystem system in _systems)
+        foreach (IEngineSystem system in _systems)
         {
             system.Update(context);
         }

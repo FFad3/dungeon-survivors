@@ -2,5 +2,5 @@ namespace DungeonSurvivors.Engine.Systems;
 
 public interface ISystemScheduleBuilder
 {
-    void Add(IGameSystem system, UpdateStage stage, int order = 0);
+    void Add(IEngineSystem system, UpdateStage stage, int order = 0);
 }

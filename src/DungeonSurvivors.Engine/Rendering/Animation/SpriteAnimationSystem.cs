@@ -8,7 +8,7 @@ namespace DungeonSurvivors.Engine.Rendering.Animation;
 /// into the entity's <see cref="SpriteRenderer"/>. Runs in an update stage, so
 /// the render systems downstream see a plain, already-resolved sprite.
 /// </summary>
-public sealed class SpriteAnimationSystem : IGameSystem
+public sealed class SpriteAnimationSystem : IEngineSystem
 {
     public void Update(in SystemUpdateContext context)
     {

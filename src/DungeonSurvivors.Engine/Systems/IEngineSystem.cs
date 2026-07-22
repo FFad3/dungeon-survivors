@@ -1,6 +1,6 @@
 namespace DungeonSurvivors.Engine.Systems;
 
-public interface IGameSystem
+public interface IEngineSystem
 {
     void Update(in SystemUpdateContext context);
 }
