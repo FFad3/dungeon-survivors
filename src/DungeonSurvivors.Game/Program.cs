@@ -7,6 +7,7 @@ using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
 using DungeonSurvivors.Engine.Rendering.Primitives.Lines;
+using DungeonSurvivors.Engine.Rendering.Animation;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 using DungeonSurvivors.Engine.Rendering.Sprites;
 using DungeonSurvivors.Engine.Rendering.Views;
@@ -23,6 +24,7 @@ var renderer = new RaylibRenderer(assets);
 
 var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
 {
+    systems.Add(new SpriteAnimationSystem(), UpdateStage.Update);
     systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
 });
 
@@ -146,10 +148,11 @@ public sealed class ExampleSceneSystem : IGameSystem
             }
         }
 
-        // Etap 1: load the baked ranger sheet and show its first frame (64x64).
-        // Atlas parsing + animation come in later stages; for now the source
-        // rect is the top-left cell of the 2x2 sheet.
-        var rangerTexture = context.Assets.LoadTexture("assets/ranger.png");
+        // Load the baked ranger atlas and play its animation. The animation
+        // system advances the animator and writes the current frame into the
+        // SpriteRenderer each update.
+        var rangerAtlas = context.Assets.LoadAtlas("assets/ranger.atlas.json");
+        var rangerWalk = rangerAtlas.GetAnimation("default");
         worldContext.Ecs.CreateActor()
             .With(new Transform2D
             {
@@ -157,11 +160,12 @@ public sealed class ExampleSceneSystem : IGameSystem
             })
             .With(new SpriteRenderer
             {
-                Sprite = new Sprite(rangerTexture, new Rectangle2D(0f, 0f, 64f, 64f)),
+                Sprite = rangerWalk.Frames[0],
                 Size = new Vector2(64f, 64f),
                 Tint = Color.White,
                 Layer = 1
-            });
+            })
+            .With(SpriteAnimator.Play(rangerWalk));
 
         _initialized = true;
     }

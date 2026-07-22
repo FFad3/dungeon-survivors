@@ -1,4 +1,5 @@
 using DungeonSurvivors.Engine.Assets;
+using DungeonSurvivors.Engine.Rendering.Sprites;
 using Raylib_cs;
 
 namespace DungeonSurvivors.Engine.Platform.Raylib;
@@ -21,6 +22,18 @@ public sealed class RaylibAssetManager : IAssetManager, IDisposable
         var texture = Raylib_cs.Raylib.LoadTexture(path);
         _textures.Add(texture);
         return new TextureHandle(_textures.Count - 1);
+    }
+
+    public SpriteAtlas LoadAtlas(string descriptorPath)
+    {
+        var descriptor = AtlasDescriptor.Parse(File.ReadAllText(descriptorPath));
+
+        // The descriptor references its texture by file name, relative to itself.
+        var directory = Path.GetDirectoryName(descriptorPath) ?? string.Empty;
+        var texturePath = Path.Combine(directory, descriptor.Texture);
+
+        var texture = LoadTexture(texturePath);
+        return descriptor.Build(texture);
     }
 
     public void UnloadTexture(TextureHandle handle)
