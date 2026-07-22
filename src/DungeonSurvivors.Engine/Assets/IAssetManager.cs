@@ -1,3 +1,5 @@
+using DungeonSurvivors.Engine.Rendering;
+
 namespace DungeonSurvivors.Engine.Assets;
 
 /// <summary>

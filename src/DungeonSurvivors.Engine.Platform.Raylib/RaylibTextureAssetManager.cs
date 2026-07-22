@@ -1,4 +1,5 @@
 using DungeonSurvivors.Engine.Assets;
+using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Sprites;
 using Raylib_cs;
 

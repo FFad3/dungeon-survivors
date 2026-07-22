@@ -1,5 +1,4 @@
 using System.Numerics;
-using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Views;

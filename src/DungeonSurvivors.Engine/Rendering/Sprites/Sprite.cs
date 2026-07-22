@@ -1,5 +1,5 @@
-using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Geometry;
+using DungeonSurvivors.Engine.Rendering;
 
 namespace DungeonSurvivors.Engine.Rendering.Sprites;
 

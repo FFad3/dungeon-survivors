@@ -1,4 +1,4 @@
-using DungeonSurvivors.Engine.Assets;
+using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Animation;
 
 namespace DungeonSurvivors.Engine.Rendering.Sprites;

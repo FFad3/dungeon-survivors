@@ -1,4 +1,4 @@
-namespace DungeonSurvivors.Engine.Assets;
+namespace DungeonSurvivors.Engine.Rendering;
 
 /// <summary>
 /// Opaque, blittable reference to a GPU texture owned by the platform layer.

@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Runtime.InteropServices;
-using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Geometry;
+using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Pipeline;
 using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
 using DungeonSurvivors.Engine.Rendering.Primitives.Lines;

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Geometry;
+using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Animation;
 
 namespace DungeonSurvivors.Engine.Rendering.Sprites;

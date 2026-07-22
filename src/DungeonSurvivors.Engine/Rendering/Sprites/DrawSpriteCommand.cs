@@ -1,6 +1,6 @@
 using System.Drawing;
-using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Geometry;
+using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Pipeline;
 
 namespace DungeonSurvivors.Engine.Rendering.Sprites;
