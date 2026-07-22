@@ -31,7 +31,7 @@ internal sealed class SystemScheduler : ISystemScheduler
 
         foreach (var group in descriptors.GroupBy(descriptor => descriptor.Stage))
         {
-            IEngineSystem[] systems = group
+            ISystem[] systems = group
                 .OrderBy(descriptor => descriptor.Order)
                 .Select(descriptor => descriptor.System)
                 .ToArray();

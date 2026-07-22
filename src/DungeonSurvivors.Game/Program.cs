@@ -34,7 +34,7 @@ var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
 host.Run();
 
 
-public sealed class ExampleSceneSystem : IEngineSystem
+public sealed class ExampleSceneSystem : ISystem
 {
     private bool _initialized;
 

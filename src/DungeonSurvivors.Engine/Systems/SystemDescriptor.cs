@@ -5,6 +5,6 @@ namespace DungeonSurvivors.Engine.Systems;
 /// belongs to, and its order within that stage.
 /// </summary>
 internal sealed record SystemDescriptor(
-    IEngineSystem System,
+    ISystem System,
     UpdateStage Stage,
     int Order);
