@@ -19,13 +19,15 @@ public sealed class RaylibAssetManager : IAssetManager, IDisposable
 
     public TextureHandle LoadTexture(string path)
     {
-        var texture = Raylib_cs.Raylib.LoadTexture(path);
+        var texture = Raylib_cs.Raylib.LoadTexture(ResolvePath(path));
         _textures.Add(texture);
         return new TextureHandle(_textures.Count - 1);
     }
 
     public SpriteAtlas LoadAtlas(string descriptorPath)
     {
+        descriptorPath = ResolvePath(descriptorPath);
+
         var descriptor = AtlasDescriptor.Parse(File.ReadAllText(descriptorPath));
 
         // The descriptor references its texture by file name, relative to itself.
@@ -35,6 +37,12 @@ public sealed class RaylibAssetManager : IAssetManager, IDisposable
         var texture = LoadTexture(texturePath);
         return descriptor.Build(texture);
     }
+
+    // Relative asset paths resolve against the app's base directory (where
+    // content is copied next to the executable), so loading works regardless
+    // of the current working directory (e.g. `dotnet run` from the repo root).
+    private static string ResolvePath(string path)
+        => Path.IsPathRooted(path) ? path : Path.Combine(AppContext.BaseDirectory, path);
 
     public void UnloadTexture(TextureHandle handle)
     {
