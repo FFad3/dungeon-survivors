@@ -48,6 +48,8 @@ public sealed class ExampleSceneSystem : IGameSystem
     private Actor _actor1;
     private Actor _actor2;
     private Actor _ranger;
+    private SpriteAtlas _rangerAtlas = null!;
+    private string _facing = "south";
     private readonly float _rangerSpeed = 60f;
 
     private void OnInitialized(in SystemUpdateContext context)
@@ -154,15 +156,11 @@ public sealed class ExampleSceneSystem : IGameSystem
             }
         }
 
-        // Load the baked ranger atlas and play its animation. The animation
-        // system advances the animator and writes the current frame into the
-        // SpriteRenderer each update.
-        var rangerAtlas = context.Assets.Load<SpriteAtlas>("assets/textures/ranger.atlas.json");
-        var rangerWalk = rangerAtlas.GetAnimation("default");
-
-        // Start idle: the animator is paused and only plays while the ranger moves.
-        var rangerAnimator = SpriteAnimator.Play(rangerWalk);
-        rangerAnimator.Playing = false;
+        // Load the baked ranger-scout atlas. It carries directional clips
+        // (Breathing_Idle / Running x east/north/south/west); UpdateRanger picks
+        // the right one each frame from movement + facing.
+        _rangerAtlas = context.Assets.Load<SpriteAtlas>("assets/textures/ranger_scout.atlas.json");
+        var idle = _rangerAtlas.GetAnimation($"Breathing_Idle_{_facing}");
 
         _ranger = worldContext.Ecs.CreateActor()
             .With(new Transform2D
@@ -171,20 +169,20 @@ public sealed class ExampleSceneSystem : IGameSystem
             })
             .With(new SpriteRenderer
             {
-                Sprite = rangerWalk.Frames[0],
-                Size = new Vector2(64f, 64f),
+                Sprite = idle.Frames[0],
+                Size = new Vector2(88f, 88f),
                 Tint = Color.White,
                 Layer = 1
             })
-            .With(rangerAnimator)
+            .With(SpriteAnimator.Play(idle))
             .Build();
 
         _initialized = true;
     }
 
-    // Moves the ranger from keyboard input and gates its walk animation:
-    // the animator only plays while there is movement, and snaps back to the
-    // idle (first) frame the moment the ranger stops.
+    // Moves the ranger from keyboard input and drives its animation: the facing
+    // follows the movement direction, and the clip switches between Running
+    // (while moving) and Breathing_Idle (while stopped) for that facing.
     private void UpdateRanger(in SystemUpdateContext context)
     {
         var ecs = context.World.Ecs;
@@ -203,21 +201,22 @@ public sealed class ExampleSceneSystem : IGameSystem
         if (isMoving)
         {
             transform.Position += Vector2.Normalize(direction) * _rangerSpeed * context.DeltaTime;
-            animator.Playing = true;
+            _facing = FacingFrom(direction);
         }
-        else if (animator.Playing)
-        {
-            // Just stopped — freeze on the idle frame.
-            animator.Playing = false;
-            animator.FrameIndex = 0;
-            animator.Elapsed = 0f;
 
-            if (animator.Clip is not null)
-            {
-                ref var renderer = ref ecs.Components.Get<SpriteRenderer>(_ranger);
-                renderer.Sprite = animator.Clip.Frames[0];
-            }
-        }
+        // Only Running is gated on movement; idle plays its own breathing clip.
+        var state = isMoving ? "Running" : "Breathing_Idle";
+        animator.Switch(_rangerAtlas.GetAnimation($"{state}_{_facing}"));
+    }
+
+    // Snaps a movement vector to one of the four baked facings. Screen space:
+    // north is up (-Y), south is down (+Y).
+    private static string FacingFrom(Vector2 direction)
+    {
+        if (MathF.Abs(direction.X) >= MathF.Abs(direction.Y))
+            return direction.X >= 0f ? "east" : "west";
+
+        return direction.Y >= 0f ? "south" : "north";
     }
 
     public void Update(in SystemUpdateContext context)

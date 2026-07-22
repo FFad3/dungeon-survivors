@@ -25,4 +25,23 @@ public struct SpriteAnimator
         Speed = speed,
         Playing = true,
     };
+
+    /// <summary>
+    /// Switches to a different clip, restarting from its first frame. A no-op if
+    /// the same clip is already playing, so it is safe to call every frame (e.g.
+    /// when driving animation from movement state) without stuttering.
+    /// </summary>
+    public void Switch(SpriteAnimationClip clip)
+    {
+        if (ReferenceEquals(Clip, clip))
+        {
+            Playing = true;
+            return;
+        }
+
+        Clip = clip;
+        Elapsed = 0f;
+        FrameIndex = 0;
+        Playing = true;
+    }
 }
