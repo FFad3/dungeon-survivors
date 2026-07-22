@@ -20,7 +20,7 @@ using Color = System.Drawing.Color;
 
 using var window = new RaylibWindow(new WindowSettings());
 using var inputDevice = new RaylibInputDevice();
-using var assets = new RaylibAssetManager();
+using var assets = new RaylibTextureAssetManager();
 var renderer = new RaylibRenderer(assets);
 
 var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
@@ -157,7 +157,7 @@ public sealed class ExampleSceneSystem : IGameSystem
         // Load the baked ranger atlas and play its animation. The animation
         // system advances the animator and writes the current frame into the
         // SpriteRenderer each update.
-        var rangerAtlas = context.Assets.LoadAtlas("assets/textures/ranger.atlas.json");
+        var rangerAtlas = context.Assets.Load<SpriteAtlas>("assets/textures/ranger.atlas.json");
         var rangerWalk = rangerAtlas.GetAnimation("default");
 
         // Start idle: the animator is paused and only plays while the ranger moves.

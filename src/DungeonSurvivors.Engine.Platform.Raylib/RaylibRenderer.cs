@@ -11,13 +11,13 @@ namespace DungeonSurvivors.Engine.Platform.Raylib;
 
 public sealed class RaylibRenderer : IRenderer
 {
-    private readonly RaylibAssetManager _assets;
+    private readonly RaylibTextureAssetManager _assets;
 
     private Viewport? _viewport;
     private bool ViewportActive => _viewport.HasValue;
     private bool _cameraActive;
 
-    public RaylibRenderer(RaylibAssetManager assets)
+    public RaylibRenderer(RaylibTextureAssetManager assets)
     {
         _assets = assets;
     }
