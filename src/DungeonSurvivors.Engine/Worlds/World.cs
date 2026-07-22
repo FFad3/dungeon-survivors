@@ -3,23 +3,21 @@ using DungeonSurvivors.Engine.Worlds.ECS;
 
 namespace DungeonSurvivors.Engine.Worlds;
 
-public interface IWorldContext
+public interface IWorld
 {
+    IEcsWorld Actors { get; }
     IEventStore Events { get; }
-    IEcsWorld Ecs { get; }
 }
 
-internal interface IWorldRuntime : IWorldContext
-{
-    void EndFrame();
-}
-
-internal sealed class World : IWorldRuntime
+internal sealed class World : IWorld
 {
     private readonly EventStore _events = new();
-    private readonly EcsWorld _ecs = new();
+    private readonly EcsWorld _ecsWorld = new();
     public IEventStore Events => _events;
-    public IEcsWorld Ecs => _ecs;
+    public IEcsWorld Actors => _ecsWorld;
 
-    public void EndFrame() => _events.Commit();
+    internal void AdvanceFrame()
+    {
+        _events.Commit();
+    }
 }

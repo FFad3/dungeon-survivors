@@ -18,12 +18,12 @@ internal sealed class SceneManager : ISceneNavigator, IDisposable
 
     public SceneManager(
         ILogger<SceneManager> logger,
-        IWorldContext worldContext,
+        IWorld world,
         ISceneFactory sceneFactory)
     {
         _logger = logger;
         _sceneFactory = sceneFactory;
-        _context = new SceneContext(worldContext);
+        _context = new SceneContext(world);
         _logger.LogDebug("Scene manager created.");
     }
 

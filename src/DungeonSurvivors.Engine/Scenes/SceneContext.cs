@@ -2,7 +2,7 @@ using DungeonSurvivors.Engine.Worlds;
 
 namespace DungeonSurvivors.Engine.Scenes;
 
-internal class SceneContext(IWorldContext worldContext) : ISceneContext
+internal class SceneContext(IWorld world) : ISceneContext
 {
-    public IWorldContext WorldContext { get; } = worldContext;
+    public IWorld World { get; } = world;
 }

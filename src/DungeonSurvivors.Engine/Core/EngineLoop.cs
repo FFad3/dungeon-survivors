@@ -25,7 +25,7 @@ internal sealed class EngineLoop : IEngineLoop
     private readonly IRenderer _renderer;
     private readonly Input _input;
     private readonly IEngineTime _engineTime;
-    private readonly IWorldRuntime _world;
+    private readonly World _world;
     private readonly IReadOnlyList<ISystem> _systems;
 
     private readonly RenderPipeline _renderPipeline;
@@ -35,7 +35,7 @@ internal sealed class EngineLoop : IEngineLoop
         IRenderer renderer,
         Input input,
         IEngineTime engineTime,
-        IWorldRuntime world,
+        World world,
         IReadOnlyList<ISystem> systems)
     {
         _window = window;
@@ -100,6 +100,6 @@ internal sealed class EngineLoop : IEngineLoop
         // Update phase will be executed here.
 
         _renderPipeline.Render(_world);
-        _world.EndFrame();
+        _world.AdvanceFrame(); // This clears events probably should be in update loop
     }
 }

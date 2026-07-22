@@ -7,12 +7,12 @@ namespace DungeonSurvivors.Engine.Rendering.Primitives.Circles;
 
 internal sealed class CircleRenderSystem : IRenderSystem
 {
-    public void Execute(IWorldContext worldContext, RenderContext context)
+    public void Execute(IWorld world, RenderContext context)
     {
-        foreach (var entity in worldContext.Ecs.Queries.With<Transform2D, CircleRenderer>())
+        foreach (var view in world.Actors.Query<Transform2D, CircleRenderer>())
         {
-            ref readonly var transform = ref worldContext.Ecs.Components.Get<Transform2D>(entity);
-            ref readonly var circleRenderer = ref worldContext.Ecs.Components.Get<CircleRenderer>(entity);
+            ref readonly var transform = ref view.Get<Transform2D>();
+            ref readonly var circleRenderer = ref view.Get<CircleRenderer>();
 
             var circle = new Circle2D(transform.Position, circleRenderer.Radius);
 

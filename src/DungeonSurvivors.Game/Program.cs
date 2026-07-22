@@ -39,12 +39,12 @@ public sealed class ExampleSceneSystem : ISystem
 
     private Actor _actor1;
     private Actor _actor2;
-    private void OnInitialized(IWorldContext worldContext)
+    private void OnInitialized(IWorld world)
     {
         if (_initialized)
             return;
 
-        _actor1 = worldContext.Ecs.CreateActor()
+        _actor1 = world.Actors.CreateActor()
             .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
@@ -71,7 +71,7 @@ public sealed class ExampleSceneSystem : ISystem
             .Build();
 
 
-        _actor2 = worldContext.Ecs.CreateActor()
+        _actor2 = world.Actors.CreateActor()
             .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
@@ -98,7 +98,7 @@ public sealed class ExampleSceneSystem : ISystem
             .Build();
 
 
-        worldContext.Ecs.CreateActor()
+        world.Actors.CreateActor()
             .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
@@ -110,7 +110,8 @@ public sealed class ExampleSceneSystem : ISystem
             .With(new CameraOutputComponent
             {
                 Viewport = new NormalizedViewport(0f, 0.5f, 1f, 0.5f)
-            });
+            })
+            .Build();
         
         var columnCount = (int)MathF.Ceiling((_max - _min) / _size);
         var rowCount = columnCount;
@@ -125,7 +126,7 @@ public sealed class ExampleSceneSystem : ISystem
 
                 var isDark = (row + column) % 2 == 0;
 
-                worldContext.Ecs.CreateActor()
+                world.Actors.CreateActor()
                     .With(new Transform2D
                     {
                         Position = position
@@ -137,22 +138,23 @@ public sealed class ExampleSceneSystem : ISystem
                             ? Color.White
                             : Color.Gray,
                         Layer = -1
-                    });
+                    })
+                    .Build();
             }
         }
         
         _initialized = true;
     }
 
-    public void Update(float deltaTime, IWorldContext world)
+    public void Update(float deltaTime, IWorld world)
     {
         OnInitialized(world);
 
-        foreach (var entity in world.Ecs.Queries.With<Transform2D>())
+        foreach (var view in world.Actors.Query<Transform2D>())
         {
-            ref var transform = ref world.Ecs.Components.Get<Transform2D>(entity);
+            ref var transform = ref view.Get<Transform2D>();
 
-            if (_actor1 == entity)
+            if (_actor1 == view.Actor)
             {
                 var movement = _speed * deltaTime * _dir1;
                 transform.Position.X += movement;
@@ -164,7 +166,7 @@ public sealed class ExampleSceneSystem : ISystem
                     _dir1 = 1;
             }
 
-            if (_actor2 == entity)
+            if (_actor2 == view.Actor)
             {
                 transform.Position.Y += _speed * deltaTime * _dir2;
 

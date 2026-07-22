@@ -5,6 +5,6 @@ namespace DungeonSurvivors.Engine.Scenes;
 
 public interface ISceneContext
 {
-    IWorldContext WorldContext { get; }
+    IWorld World { get; }
     //TODO: In future add something for assets
 }

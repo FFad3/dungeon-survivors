@@ -4,33 +4,81 @@ using DungeonSurvivors.Engine.Worlds.ECS.Queries;
 
 namespace DungeonSurvivors.Engine.Worlds.ECS;
 
-public interface IEcsWorld
+internal sealed class EcsWorld : IEcsWorld
 {
-    IActorManager Actors { get; }
-    IComponentStore Components { get; }
-    IQueryService Queries { get; }
-    ActorBuilder CreateActor();
-}
+    private readonly ActorRegistry _actors = new();
+    private readonly ComponentStorage _components = new();
 
-public class EcsWorld : IEcsWorld
-{
-    public IActorManager Actors { get; }
-    public IComponentStore Components { get; }
-    public IQueryService Queries { get; }
+    public ActorQuery<T> Query<T>() where T : struct => new(this, _components.FindPoolOrEmpty<T>());
 
-    internal EcsWorld()
+    public ActorQuery<T1, T2> Query<T1, T2>() where T1 : struct where T2 : struct
+        => new(
+            this,
+            _components.FindPoolOrEmpty<T1>(),
+            _components.FindPoolOrEmpty<T2>()
+        );
+
+    public ActorQuery<T1, T2, T3> Query<T1, T2, T3>() where T1 : struct where T2 : struct where T3 : struct
+        => new(
+            this,
+            _components.FindPoolOrEmpty<T1>(),
+            _components.FindPoolOrEmpty<T2>(),
+            _components.FindPoolOrEmpty<T3>()
+        );
+
+    public ActorQuery<T1, T2, T3, T4> Query<T1, T2, T3, T4>() where T1 : struct
+        where T2 : struct
+        where T3 : struct
+        where T4 : struct
+        => new(
+            this,
+            _components.FindPoolOrEmpty<T1>(),
+            _components.FindPoolOrEmpty<T2>(),
+            _components.FindPoolOrEmpty<T3>(),
+            _components.FindPoolOrEmpty<T4>()
+        );
+
+    public void Add<T>(Actor actor, in T component) where T : struct
     {
-        var entityManager = new ActorPool();
-        var componentManager = new ComponentManager();
-
-        Actors = new ActorManager(entityManager, componentManager);
-        Components = new ComponentStore(entityManager, componentManager);
-        Queries = new QueryManager(componentManager);
+        EnsureAlive(actor);
+        _components.Add(actor, in component);
     }
 
-    public ActorBuilder CreateActor()
+    public void Set<T>(Actor actor, in T component) where T : struct
     {
-        var entity = Actors.Create();
-        return new ActorBuilder(entity, Components);
+        EnsureAlive(actor);
+        _components.Set(actor, in component);
+    }
+
+    public bool Has<T>(Actor actor) where T : struct
+        => IsAlive(actor) && _components.Has<T>(actor);
+
+    public ref T Get<T>(Actor actor) where T : struct
+    {
+        EnsureAlive(actor);
+        return ref _components.Get<T>(actor);
+    }
+
+    public bool Remove<T>(Actor actor) where T : struct
+        => IsAlive(actor) && _components.Remove<T>(actor);
+
+    public ActorBuilder CreateActor() => new(this);
+    internal Actor CreateActorCore() => _actors.Create();
+
+    private void EnsureAlive(Actor actor)
+    {
+        if (!IsAlive(actor))
+            throw new InvalidOperationException($"Actor {actor} is not alive.");
+    }
+
+    public bool IsAlive(Actor actor) => _actors.IsAlive(actor);
+
+    public bool DestroyActor(Actor actor)
+    {
+        if (!IsAlive(actor))
+            return false;
+
+        _components.RemoveAll(actor);
+        return _actors.Destroy(actor);
     }
 }

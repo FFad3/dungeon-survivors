@@ -24,7 +24,7 @@ internal sealed class RenderPipeline
         _executor = new RenderFrameExecutor(window, renderer);
     }
 
-    internal void Render(IWorldContext world)
+    internal void Render(IWorld world)
     {
         var frame = new RenderFrame();
         _cameraSystem.Execute(world, frame, _window.Size);

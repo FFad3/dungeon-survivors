@@ -1,6 +1,6 @@
 namespace DungeonSurvivors.Engine.Worlds.ECS.Actors;
 
-internal sealed class ActorPool
+internal sealed class ActorRegistry
 {
     private readonly Stack<int> _idsPool = new();
     private readonly List<int> _generations = new();

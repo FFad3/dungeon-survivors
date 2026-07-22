@@ -1,28 +1,52 @@
-using DungeonSurvivors.Engine.Worlds.ECS.Components;
-
 namespace DungeonSurvivors.Engine.Worlds.ECS.Actors;
 
-public readonly struct ActorBuilder
+public sealed class ActorBuilder
 {
-    private readonly IComponentStore _components;
+    private readonly EcsWorld _ecs;
+    private readonly List<Action<Actor>> _componentInitializers = [];
+    private bool _isBuilt;
 
-    internal ActorBuilder(Actor actor, IComponentStore components)
+    internal ActorBuilder(EcsWorld ecs)
     {
-        Actor = actor;
-        _components = components;
+        _ecs = ecs;
     }
 
-    public Actor Actor { get; }
 
-    public ActorBuilder With<T>(in T component)
-        where T : struct
+    public ActorBuilder With<T>(T component) where T : struct
     {
-        _components.Add(Actor, component);
+        EnsureNotBuilt();
+
+        _componentInitializers.Add((actor) => _ecs.Add(actor, component));
+
         return this;
     }
 
     public Actor Build()
     {
-        return Actor;
+        EnsureNotBuilt();
+        _isBuilt = true;
+
+        var actor = _ecs.CreateActorCore();
+
+        try
+        {
+            foreach (var initializeComponent in _componentInitializers)
+            {
+                initializeComponent(actor);
+            }
+
+            return actor;
+        }
+        catch (Exception e)
+        {
+            _ecs.DestroyActor(actor);
+            throw;
+        }
+    }
+
+    private void EnsureNotBuilt()
+    {
+        if (_isBuilt)
+            throw new InvalidOperationException("Actor builder has been used.");
     }
 }

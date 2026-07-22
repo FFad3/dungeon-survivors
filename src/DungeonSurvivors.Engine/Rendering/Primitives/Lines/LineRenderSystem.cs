@@ -7,13 +7,12 @@ namespace DungeonSurvivors.Engine.Rendering.Primitives.Lines;
 
 internal sealed class LineRenderSystem : IRenderSystem
 {
-
-    public void Execute(IWorldContext worldContext, RenderContext context)
+    public void Execute(IWorld world, RenderContext context)
     {
-        foreach (var entity in worldContext.Ecs.Queries.With<Transform2D, LineRenderer>())
+        foreach (var view in world.Actors.Query<Transform2D, LineRenderer>())
         {
-            ref readonly var transform = ref worldContext.Ecs.Components.Get<Transform2D>(entity);
-            ref readonly var lineRenderer = ref worldContext.Ecs.Components.Get<LineRenderer>(entity);
+            ref readonly var transform = ref view.Get<Transform2D>();
+            ref readonly var lineRenderer = ref view.Get<LineRenderer>();
 
             var line = new Line2D(
                 transform.Position + lineRenderer.Start,

@@ -8,13 +8,13 @@ namespace DungeonSurvivors.Engine.Rendering.Cameras;
 
 internal sealed class CameraRenderSystem
 {
-    public void Execute(IWorldContext world, RenderFrame frame, in WindowSize windowSize)
+    public void Execute(IWorld world, RenderFrame frame, in WindowSize windowSize)
     {
-        foreach (var entity in world.Ecs.Queries.With<Transform2D, Camera2DComponent, CameraOutputComponent>())
+        foreach (var view in world.Actors.Query<Transform2D, Camera2DComponent, CameraOutputComponent>())
         {
-            ref readonly var transform = ref world.Ecs.Components.Get<Transform2D>(entity);
-            ref readonly var camera = ref world.Ecs.Components.Get<Camera2DComponent>(entity);
-            ref readonly var output = ref world.Ecs.Components.Get<CameraOutputComponent>(entity);
+            ref readonly var transform = ref view.Get<Transform2D>();
+            ref readonly var camera = ref view.Get<Camera2DComponent>();
+            ref readonly var output = ref view.Get<CameraOutputComponent>();
 
             var viewport = ResolveViewport(output.Viewport, windowSize);
             var descriptor = new RenderViewDescription
