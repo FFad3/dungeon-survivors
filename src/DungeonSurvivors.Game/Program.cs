@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using DungeonSurvivors.Engine.Core;
+using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Platform.Raylib;
 using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
 using DungeonSurvivors.Engine.Rendering.Cameras;
@@ -13,20 +14,19 @@ using DungeonSurvivors.Engine.Worlds;
 using DungeonSurvivors.Engine.Worlds.ECS.Actors;
 using Color = System.Drawing.Color;
 
-ISystem[] systems =
-[
-    new ExampleSceneSystem()
-];
-
-
 using var window = new RaylibWindow(new WindowSettings());
 using var inputDevice = new RaylibInputDevice();
 var renderer = new RaylibRenderer();
-var host = Engine.Create(window, renderer,inputDevice, systems);
+
+var host = Engine.Create(window, renderer, inputDevice, systems =>
+{
+    systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
+});
+
 host.Run();
 
 
-public sealed class ExampleSceneSystem : ISystem
+public sealed class ExampleSceneSystem : IGameSystem
 {
     private bool _initialized;
 
@@ -144,29 +144,29 @@ public sealed class ExampleSceneSystem : ISystem
         _initialized = true;
     }
 
-    public void Update(float deltaTime, IWorldContext world)
+    public void Update(in SystemUpdateContext context)
     {
-        OnInitialized(world);
+        OnInitialized(context.World);
 
-        foreach (var entity in world.Ecs.Queries.With<Transform2D>())
+        foreach (var entity in context.World.Ecs.Queries.With<Transform2D>())
         {
-            ref var transform = ref world.Ecs.Components.Get<Transform2D>(entity);
+            ref var transform = ref context.World.Ecs.Components.Get<Transform2D>(entity);
 
             if (_actor1 == entity)
             {
-                var movement = _speed * deltaTime * _dir1;
+                var movement = _speed * context.DeltaTime * _dir1;
                 transform.Position.X += movement;
 
                 if (transform.Position.X > _max)
                     _dir1 = -1;
-                
+
                 if (transform.Position.X < _min)
                     _dir1 = 1;
             }
 
             if (_actor2 == entity)
             {
-                transform.Position.Y += _speed * deltaTime * _dir2;
+                transform.Position.Y += _speed * context.DeltaTime * _dir2;
 
                 if (transform.Position.Y > _max)
                     _dir2 = -1;

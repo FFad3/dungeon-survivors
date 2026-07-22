@@ -1,6 +1,7 @@
 using DungeonSurvivors.Engine.Inputs;
 using DungeonSurvivors.Engine.Inputs.Devices;
 using DungeonSurvivors.Engine.Rendering;
+using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
 
@@ -8,14 +9,21 @@ namespace DungeonSurvivors.Engine.Core;
 
 public static class Engine
 {
-    public static EngineHost Create(IWindow window,
+    public static EngineHost Create(
+        IWindow window,
         IRenderer renderer,
         IInputDevice inputDevice,
-        IReadOnlyList<ISystem> systems)
+        Action<ISystemScheduleBuilder> configureSystems)
     {
+        ArgumentNullException.ThrowIfNull(configureSystems);
+
         var engineTime = new EngineTime();
         var world = new World();
         var input = new Input(inputDevice);
+
+        var systemBuilder = new SystemScheduleBuilder();
+        configureSystems(systemBuilder);
+        var scheduler = systemBuilder.Build();
 
         var engineLoop = new EngineLoop(
             window,
@@ -23,7 +31,7 @@ public static class Engine
             input,
             engineTime,
             world,
-            systems);
+            scheduler);
 
         return new EngineHost(engineLoop);
     }
