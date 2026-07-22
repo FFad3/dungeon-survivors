@@ -7,26 +7,26 @@ using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
 using DungeonSurvivors.Engine.Rendering.Primitives.Lines;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 using DungeonSurvivors.Engine.Rendering.Views;
+using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
 using DungeonSurvivors.Engine.Worlds.ECS.Actors;
 using Color = System.Drawing.Color;
 
-ISystem[] systems =
-[
-    new ExampleSceneSystem()
-];
-
-
 using var window = new RaylibWindow(new WindowSettings());
 using var inputDevice = new RaylibInputDevice();
 var renderer = new RaylibRenderer();
-var host = Engine.Create(window, renderer,inputDevice, systems);
+
+var host = Engine.Create(window, renderer, inputDevice, systems =>
+{
+    systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
+});
+
 host.Run();
 
 
-public sealed class ExampleSceneSystem : ISystem
+public sealed class ExampleSceneSystem : IGameSystem
 {
     private bool _initialized;
 
@@ -146,29 +146,29 @@ public sealed class ExampleSceneSystem : ISystem
         _initialized = true;
     }
 
-    public void Update(float deltaTime, IWorld world)
+    public void Update(in SystemUpdateContext context)
     {
-        OnInitialized(world);
+        OnInitialized(context.World);
 
-        foreach (var view in world.Actors.Query<Transform2D>())
+        foreach (var view in context.World.Actors.Query<Transform2D>())
         {
             ref var transform = ref view.Get<Transform2D>();
 
             if (_actor1 == view.Actor)
             {
-                var movement = _speed * deltaTime * _dir1;
+                var movement = _speed * context.DeltaTime * _dir1;
                 transform.Position.X += movement;
 
                 if (transform.Position.X > _max)
                     _dir1 = -1;
-                
+
                 if (transform.Position.X < _min)
                     _dir1 = 1;
             }
 
             if (_actor2 == view.Actor)
             {
-                transform.Position.Y += _speed * deltaTime * _dir2;
+                transform.Position.Y += _speed * context.DeltaTime * _dir2;
 
                 if (transform.Position.Y > _max)
                     _dir2 = -1;
