@@ -1,18 +1,19 @@
-using DungeonSurvivors.Engine.Rendering;
-
 namespace DungeonSurvivors.Engine.Assets;
 
 /// <summary>
-/// Loads external content into engine-usable resources, keyed by the
-/// requested result type. Implemented by the platform layer (e.g. Raylib),
-/// since resource creation is platform-specific; the core only ever sees the
-/// returned handles/objects (e.g. <see cref="TextureHandle"/>,
-/// <c>SpriteAtlas</c>). Implementations dispatch on <typeparamref name="T"/>
-/// and throw <see cref="NotSupportedException"/> for types they don't know.
+/// The engine's single asset authority. Every loadable resource lives under one
+/// of its typed categories — <see cref="Textures"/> (textures/atlases) and
+/// <see cref="Audio"/> (sounds/music, plus playback). Implemented by the
+/// platform layer, which owns the native resources and hands the core opaque
+/// handles; the core only ever sees the categories and their handles.
+///
+/// This is what systems receive as <c>context.Assets</c>: a system loads a
+/// texture with <c>Assets.Textures.LoadTexture(..)</c> and plays a sound with
+/// <c>Assets.Audio.PlayOneShot(..)</c>.
 /// </summary>
 public interface IAssetManager
 {
-    T Load<T>(string path);
+    ITextureAssets Textures { get; }
 
-    void Unload<T>(T asset);
+    IAudioAssets Audio { get; }
 }

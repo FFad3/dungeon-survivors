@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using DungeonSurvivors.Engine.Audio;
 using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Inputs.Snapshots;
@@ -20,7 +21,9 @@ using Color = System.Drawing.Color;
 
 using var window = new RaylibWindow(new WindowSettings());
 using var inputDevice = new RaylibInputDevice();
-using var assets = new RaylibTextureAssetManager();
+using var audioDevice = new RaylibAudioDevice();
+using var assets = new RaylibAssetManager();
+
 var renderer = new RaylibRenderer(assets);
 
 var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
@@ -29,6 +32,7 @@ var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
     // animation system advances, so Playing is up to date for this frame.
     systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
     systems.Add(new SpriteAnimationSystem(), UpdateStage.Update);
+    systems.Add(new AudioTestSystem(), UpdateStage.Update);
 });
 
 host.Run();
@@ -51,6 +55,12 @@ public sealed class ExampleSceneSystem : ISystem
     private SpriteAtlas _rangerAtlas = null!;
     private string _facing = "south";
     private readonly float _rangerSpeed = 60f;
+
+    // Footstep audio: one-shot per step, played on a fixed cadence while moving.
+    private SoundHandle _footstep = SoundHandle.Invalid;
+    private readonly float _footstepInterval = 0.3f;
+    private float _footstepTimer;
+    private bool _footstepAltFoot;
 
     private void OnInitialized(in SystemUpdateContext context)
     {
@@ -161,7 +171,8 @@ public sealed class ExampleSceneSystem : ISystem
         // Load the baked ranger-scout atlas. It carries directional clips
         // (Breathing_Idle / Running x east/north/south/west); UpdateRanger picks
         // the right one each frame from movement + facing.
-        _rangerAtlas = context.Assets.Load<SpriteAtlas>("assets/textures/ranger_scout.atlas.json");
+        _rangerAtlas = context.Assets.Textures.LoadAtlas("assets/textures/ranger_scout.atlas.json");
+        _footstep = context.Assets.Audio.LoadSound("assets/audio/footstep.wav");
         var idle = _rangerAtlas.GetAnimation($"Breathing_Idle_{_facing}");
 
         _ranger = world.Actors.CreateActor()
@@ -206,9 +217,33 @@ public sealed class ExampleSceneSystem : ISystem
             _facing = FacingFrom(direction);
         }
 
+        UpdateFootsteps(in context, isMoving);
+
         // Only Running is gated on movement; idle plays its own breathing clip.
         var state = isMoving ? "Running" : "Breathing_Idle";
         animator.Switch(_rangerAtlas.GetAnimation($"{state}_{_facing}"));
+    }
+
+    // Plays a footstep one-shot the moment movement starts and then every
+    // _footstepInterval while it continues; resets when stopped so the next
+    // move steps immediately. Left/right feet alternate via a small pitch shift.
+    private void UpdateFootsteps(in SystemUpdateContext context, bool isMoving)
+    {
+        if (!isMoving)
+        {
+            _footstepTimer = 0f;
+            return;
+        }
+
+        _footstepTimer -= context.DeltaTime;
+        if (_footstepTimer > 0f)
+            return;
+
+        var pitch = _footstepAltFoot ? 1.06f : 0.94f;
+        _footstepAltFoot = !_footstepAltFoot;
+        context.Assets.Audio.PlayOneShot(_footstep, volume: 0.6f, pitch: pitch);
+
+        _footstepTimer = _footstepInterval;
     }
 
     // Snaps a movement vector to one of the four baked facings. Screen space:
