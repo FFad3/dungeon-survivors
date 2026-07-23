@@ -127,6 +127,11 @@ internal sealed class EngineLoop : IEngineLoop
         RunStage(UpdateStage.Update, deltaTime);
         RunStage(UpdateStage.LateUpdate, deltaTime);
 
+        // Audio is an output subsystem like rendering: pumped once per frame,
+        // at variable cadence, after gameplay has settled the world. This keeps
+        // event-triggered sounds firing exactly once and streamed music fed.
+        _assets.Audio.Update();
+
         // Rendering is driven by the pipeline, not a system stage.
 
         using (Profiler.Measure("Render"))
