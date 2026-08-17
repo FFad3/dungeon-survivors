@@ -2,12 +2,15 @@ using DungeonSurvivors.Engine.Utils;
 
 namespace DungeonSurvivors.Engine.Worlds2.ECS.Components;
 
+// Type -> MetaData
+// Id -> MetaData
+// Register Type + MetaData
 internal interface IComponentTypeRegistry
 {
     int Count { get; }
     void Register(Type type, ComponentTypeKey key, ComponentUsage usage);
     ComponentTypeInfo Get<T>() where T : struct;
-    ComponentTypeInfo Get(ComponentTypeId id);
+    ComponentTypeInfo Get(ComponentId id);
     bool TryGet(ComponentTypeKey key, out ComponentTypeInfo info);
 }
 
@@ -24,7 +27,7 @@ internal sealed class ComponentTypeRegistry : IComponentTypeRegistry
         if (!type.IsValueType || type.IsEnum)
             throw new ArgumentException($"Component type '{type}' must be a non-enum value type.", nameof(type));
 
-        var id = new ComponentTypeId(_infos.Count);
+        var id = new ComponentId(_infos.Count);
 
         var info = new ComponentTypeInfo(
             id,
@@ -47,7 +50,7 @@ internal sealed class ComponentTypeRegistry : IComponentTypeRegistry
         throw new KeyNotFoundException($"Component type '{type}' is not registered.");
     }
 
-    public ComponentTypeInfo Get(ComponentTypeId id)
+    public ComponentTypeInfo Get(ComponentId id)
     {
         if ((uint)id.Value >= (uint)_infos.Count)
             throw new KeyNotFoundException($"Component type id '{id.Value}' is not registered.");

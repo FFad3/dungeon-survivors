@@ -1,13 +1,13 @@
 namespace DungeonSurvivors.Engine.Worlds2.ECS.Components;
 
 internal readonly record struct ComponentTypeInfo(
-    ComponentTypeId Id,
-    Type Type,
-    ComponentTypeKey Key,
-    ComponentUsage Usage
+    ComponentId Id,
+    Type Type
+    // ComponentTypeKey Key,
+    // ComponentUsage Usage
 );
 
-internal readonly record struct ComponentTypeId(int Value);
+internal readonly record struct ComponentId(int Value);
 
 internal readonly record struct ComponentTypeKey
 {
