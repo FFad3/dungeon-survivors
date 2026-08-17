@@ -2,136 +2,80 @@ namespace DungeonSurvivors.Engine.Utils;
 
 public class SparseSet
 {
-    private const int MissingDenseIndex = -1;
-
     private int[] _sparse;
-    private int[] _dense;
+    private readonly DenseArray<int> _dense;
+    public int Count => _dense.Count;
 
     public SparseSet(int initialCapacity = 16)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(initialCapacity);
-
+        ArgumentOutOfRangeException.ThrowIfNegative(initialCapacity);
         _sparse = new int[initialCapacity];
-        _dense = new int[initialCapacity];
-
-        Array.Fill(_sparse, -1);
+        _dense = new DenseArray<int>(initialCapacity);
     }
 
-    public int Count { get; private set; }
-    public ReadOnlySpan<int> Values => _dense.AsSpan(0, Count);
-
-    public int this[int denseIndex] =>
-        (uint)denseIndex >= (uint)Count
-            ? throw new ArgumentOutOfRangeException(nameof(denseIndex))
-            : _dense[denseIndex];
-
-    public int Add(in int value)
+    public int Add(int value)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(value);
-        EnsureSparseLength(value + 1);
 
-        if (_sparse[value] != MissingDenseIndex)
-            throw new InvalidOperationException($"Element with value: {value} already exists.");
+        if (Contains(value))
+            throw new InvalidOperationException();
 
-        EnsureDenseLength(Count + 1);
+        EnsureSparseCapacity(value + 1);
 
-        var denseIndex = Count;
-        _dense[Count] = value;
-        _sparse[value] = denseIndex;
+        var index = _dense.Add(value);
+        _sparse[value] = index;
 
-        Count++;
-
-        return denseIndex;
+        return index;
     }
 
-    public bool Contains(int value) => TryGetDenseIndex(value, out _);
-
-    public bool TryGetDenseIndex(int value, out int denseIndex)
+    public bool Contains(int value)
     {
-        if (value < 0 || value >= _sparse.Length)
-        {
-            denseIndex = MissingDenseIndex;
-            return false;
-        }
-
-        denseIndex = _sparse[value];
-
-        if (denseIndex < 0 || denseIndex >= Count)
+        if ((uint)value >= (uint)_sparse.Length)
             return false;
 
-        return _dense[denseIndex] == value;
+        var index = _sparse[value];
+        return index < Count && _dense[index] == value;
     }
 
-    public int ValueAt(int denseIndex)
+    public int Remove(int value)
     {
-        if ((uint)denseIndex >= (uint)Count)
-            throw new ArgumentOutOfRangeException(nameof(denseIndex));
-
-        return _dense[denseIndex];
-    }
-
-    public bool Remove(int value)
-    {
-        if (!TryGetDenseIndex(value, out var denseIndex))
-            return false;
-        
+        var index = IndexOf(value);
         var lastIndex = Count - 1;
+        var moved = _dense[lastIndex];
 
-        if (denseIndex != lastIndex)
-        {
-            var lastValue = _dense[lastIndex];
+        _dense.RemoveSwapBack(index);
 
-            _dense[denseIndex] = lastValue;
-            _sparse[lastValue] = denseIndex;
-        }
+        if (index != lastIndex)
+            _sparse[moved] = index;
 
-        _dense[lastIndex] = 0;
-        _sparse[value] = MissingDenseIndex;
-
-        Count--;
-
-        return true;
+        return index;
     }
 
-    public void Clear()
+    public int IndexOf(int value)
     {
-        Array.Fill(_sparse, MissingDenseIndex);
-        Array.Clear(_dense, 0, Count);
+        if ((uint)value >= (uint)_sparse.Length)
+            throw new KeyNotFoundException($"Value {value} does not exist.");
 
-        Count = 0;
+        var index = _sparse[value];
+
+        if (index >= Count || _dense[index] != value)
+            throw new KeyNotFoundException($"Value {value} does not exist.");
+
+        return index;
     }
 
-    private void EnsureSparseLength(int requiredLength)
+    private void EnsureSparseCapacity(int requiredLength)
     {
         if (_sparse.Length >= requiredLength)
             return;
 
-        var oldLength = _sparse.Length;
-        var newLength = oldLength;
+        var newLength = Math.Max(2, _sparse.Length * 2);
 
         while (newLength < requiredLength)
             newLength *= 2;
 
         Array.Resize(ref _sparse, newLength);
-        Array.Fill(
-            _sparse,
-            MissingDenseIndex,
-            oldLength,
-            newLength - oldLength);
     }
 
-    private void EnsureDenseLength(int requiredLength)
-    {
-        if (_dense.Length >= requiredLength)
-        {
-            return;
-        }
-
-        var newLength = _dense.Length;
-
-        while (newLength < requiredLength)
-            newLength *= 2;
-
-        Array.Resize(ref _dense, newLength);
-    }
+    public void Clear() => _dense.Clear();
 }
