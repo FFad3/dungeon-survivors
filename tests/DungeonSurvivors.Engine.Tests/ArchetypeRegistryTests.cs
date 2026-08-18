@@ -14,12 +14,12 @@ internal static class ArchetypeRegistryTests
         return world;
     }
 
-    public static void EmptyArchetypeExistsAtIdZero()
+    public static void EmptyArchetypeExists()
     {
         var world = new EcsWorld();
 
         Check.Equal(1, world.Archetypes.Count, "only the empty archetype exists initially");
-        Check.Equal(0, world.Archetypes.Empty.Id.Value, "empty archetype has id 0");
+        Check.True(world.Archetypes.Empty.Signature.Equals(default), "empty archetype has the empty signature");
         Check.Equal(0, world.Archetypes.Empty.Count, "empty archetype has no rows");
     }
 

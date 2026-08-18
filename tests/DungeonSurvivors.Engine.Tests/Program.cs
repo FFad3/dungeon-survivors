@@ -17,7 +17,7 @@ Test.Run("world: capacity growth beyond initial 16", EcsWorldTests.CapacityGrowt
 Test.Run("world: remove absent component is a no-op", EcsWorldTests.RemoveAbsentComponentIsNoOp);
 
 // ArchetypeRegistry — identity + query matching logic.
-Test.Run("registry: empty archetype at id 0", ArchetypeRegistryTests.EmptyArchetypeExistsAtIdZero);
+Test.Run("registry: empty archetype exists", ArchetypeRegistryTests.EmptyArchetypeExists);
 Test.Run("registry: GetOrCreate is idempotent per signature", ArchetypeRegistryTests.GetOrCreateReturnsSameInstanceForSameSignature);
 Test.Run("registry: Matching filters by all/any/none", ArchetypeRegistryTests.MatchingFiltersByAllAnyNone);
 

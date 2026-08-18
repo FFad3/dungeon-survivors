@@ -31,7 +31,7 @@ internal static class EcsWorldTests
         Check.Equal(archetypesBefore, world.Archetypes.Count, "no new archetype created");
 
         var locationAfter = world.Actors.GetLocation(a.Actor);
-        Check.Equal(locationBefore.ArchetypeId, locationAfter.ArchetypeId, "same archetype (no move)");
+        Check.True(ReferenceEquals(locationBefore.Archetype, locationAfter.Archetype), "same archetype (no move)");
         Check.Equal(locationBefore.Index, locationAfter.Index, "same row (no move)");
     }
 
@@ -105,7 +105,7 @@ internal static class EcsWorldTests
         Check.True(a.Has<Position>(), "Position retained");
         Check.False(a.Has<Velocity>(), "still no Velocity");
         Check.Equal(archetypesBefore, world.Archetypes.Count, "no archetype churn");
-        Check.Equal(locationBefore.ArchetypeId, world.Actors.GetLocation(a.Actor).ArchetypeId, "no move");
+        Check.True(ReferenceEquals(locationBefore.Archetype, world.Actors.GetLocation(a.Actor).Archetype), "no move");
     }
 
     // Small holder so the captured ActorRef survives in the array without boxing surprises.

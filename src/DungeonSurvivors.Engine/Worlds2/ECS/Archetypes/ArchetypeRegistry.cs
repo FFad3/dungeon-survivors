@@ -4,39 +4,28 @@ using DungeonSurvivors.Engine.Worlds2.ECS.Storages;
 namespace DungeonSurvivors.Engine.Worlds2.ECS.Archetypes;
 
 /// <summary>
-/// Owns every archetype and the mapping between a component mask, its <see cref="ArchetypeId"/>,
-/// and the <see cref="Archetype"/> instance (id value == list index). Creates archetypes and their
-/// columns lazily on first use and answers query matching. The empty archetype (id 0) always
-/// exists as the initial location for freshly created entities.
+/// Owns every archetype, keyed by its component mask (<see cref="ComponentSignature"/>) — the
+/// signature is the archetype's identity. Creates archetypes and their columns lazily on first use
+/// and answers query matching. The empty archetype always exists as the initial location for
+/// freshly created entities.
 /// </summary>
 internal sealed class ArchetypeRegistry
 {
     private readonly ComponentStorageRegistry _storages;
-
-    private readonly List<Archetype> _archetypes = new();
-    private readonly Dictionary<ComponentSignature, ArchetypeId> _idBySignature = new();
+    private readonly Dictionary<ComponentSignature, Archetype> _bySignature = new();
 
     public ArchetypeRegistry(ComponentStorageRegistry storages)
     {
         _storages = storages;
 
-        Empty = new Archetype(ArchetypeId.Empty, default, new Dictionary<ComponentId, IComponentStorage>());
-        _archetypes.Add(Empty);
-        _idBySignature[default] = ArchetypeId.Empty;
+        Empty = new Archetype(default, new Dictionary<Type, IComponentStorage>());
+        _bySignature[default] = Empty;
     }
 
-    public int Count => _archetypes.Count;
+    public int Count => _bySignature.Count;
 
-    /// <summary>The root archetype (<see cref="ArchetypeId.Empty"/>) holding entities with no components.</summary>
+    /// <summary>The root archetype holding entities with no components.</summary>
     public Archetype Empty { get; }
-
-    public Archetype Get(ArchetypeId id)
-    {
-        if ((uint)id.Value >= (uint)_archetypes.Count)
-            throw new KeyNotFoundException($"Archetype id {id.Value} does not exist.");
-
-        return _archetypes[id.Value];
-    }
 
     /// <summary>
     /// Returns the archetype for <paramref name="signature"/>, creating it and its columns
@@ -44,22 +33,18 @@ internal sealed class ArchetypeRegistry
     /// </summary>
     public Archetype GetOrCreate(ComponentSignature signature)
     {
-        if (_idBySignature.TryGetValue(signature, out var id))
-            return _archetypes[id.Value];
+        if (_bySignature.TryGetValue(signature, out var archetype))
+            return archetype;
 
-        id = new ArchetypeId(_archetypes.Count);
-        var archetype = new Archetype(id, signature, BuildColumns(signature));
-
-        _archetypes.Add(archetype);
-        _idBySignature[signature] = id;
+        archetype = new Archetype(signature, BuildColumns(signature));
+        _bySignature[signature] = archetype;
 
         return archetype;
     }
 
     /// <summary>
     /// Archetypes whose signature contains all of <paramref name="all"/>, at least one of
-    /// <paramref name="any"/> (when that mask is non-empty), and none of <paramref name="none"/>.
-    /// Pass <c>default</c> for masks that are unused.
+    /// <paramref name="any"/> (when non-empty), and none of <paramref name="none"/>.
     /// </summary>
     public IEnumerable<Archetype> Matching(
         ComponentSignature all,
@@ -68,7 +53,7 @@ internal sealed class ArchetypeRegistry
     {
         var anySpecified = !any.Equals(default);
 
-        foreach (var archetype in _archetypes)
+        foreach (var archetype in _bySignature.Values)
         {
             var signature = archetype.Signature;
 
@@ -85,16 +70,16 @@ internal sealed class ArchetypeRegistry
         }
     }
 
-    private Dictionary<ComponentId, IComponentStorage> BuildColumns(ComponentSignature signature)
+    private Dictionary<Type, IComponentStorage> BuildColumns(ComponentSignature signature)
     {
-        var columns = new Dictionary<ComponentId, IComponentStorage>();
+        var columns = new Dictionary<Type, IComponentStorage>();
 
         foreach (var componentId in signature.GetComponentIds())
         {
             // Null means the component has no prototype — a tag — so it gets a signature bit but no column.
             var column = _storages.Create(componentId);
             if (column is not null)
-                columns[componentId] = column;
+                columns[column.ComponentType] = column;
         }
 
         return columns;

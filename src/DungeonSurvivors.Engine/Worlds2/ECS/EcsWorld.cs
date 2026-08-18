@@ -11,7 +11,8 @@ namespace DungeonSurvivors.Engine.Worlds2.ECS;
 /// The ECS facade. Ties the entity slot-map (<see cref="ActorRegistry"/>), the component
 /// metadata registry, and the archetype store together, and implements entity lifecycle,
 /// component access, and query creation. Component add/remove is a structural move of the
-/// entity's row from one archetype to another.
+/// entity's row from one archetype to another. An entity's location holds a direct reference to
+/// its archetype, so reads never need a registry lookup.
 /// </summary>
 public sealed class EcsWorld
 {
@@ -60,7 +61,7 @@ public sealed class EcsWorld
         var archetype = _archetypes.Empty;
         var row = archetype.Add(actor);
 
-        _actors.SetLocation(actor, new ActorLocation { ArchetypeId = archetype.Id, Index = row });
+        _actors.SetLocation(actor, new ActorLocation { Archetype = archetype, Index = row });
 
         return new ActorRef(this, actor);
     }
@@ -73,7 +74,7 @@ public sealed class EcsWorld
             return;
 
         var location = _actors.GetLocation(actor);
-        var archetype = _archetypes.Get(location.ArchetypeId);
+        var archetype = location.Archetype!;
 
         var removal = archetype.RemoveSwapBack(location.Index);
         if (removal.Moved)
@@ -93,29 +94,27 @@ public sealed class EcsWorld
     /// <summary>True when the actor has component <typeparamref name="T"/> and it equals <paramref name="component"/>.</summary>
     public bool Has<T>(Actor actor, in T component) where T : struct
     {
-        var id = IdOf<T>();
         var (archetype, row) = Locate(actor);
 
-        if (!archetype.Has(id))
+        if (!archetype.Has(IdOf<T>()))
             return false;
 
-        if (!archetype.HasColumn(id)) // tag component: presence is the whole story
+        if (!archetype.HasColumn(typeof(T))) // tag component: presence is the whole story
             return true;
 
-        ref var stored = ref ((IComponentStorage<T>)archetype.Storage(id)).Get(row);
+        ref var stored = ref ((IComponentStorage<T>)archetype.Storage(typeof(T))).Get(row);
         return EqualityComparer<T>.Default.Equals(stored, component);
     }
 
     /// <summary>Reference to the actor's component. Invalidated by any subsequent structural change.</summary>
     public ref T Get<T>(Actor actor) where T : struct
     {
-        var id = IdOf<T>();
         var (archetype, row) = Locate(actor);
 
-        if (!archetype.HasColumn(id))
+        if (!archetype.HasColumn(typeof(T)))
             throw new InvalidOperationException($"{actor} has no component '{typeof(T)}'.");
 
-        return ref ((IComponentStorage<T>)archetype.Storage(id)).Get(row);
+        return ref ((IComponentStorage<T>)archetype.Storage(typeof(T))).Get(row);
     }
 
     /// <summary>Sets the component, moving the actor to a new archetype if <typeparamref name="T"/> is newly added.</summary>
@@ -123,13 +122,13 @@ public sealed class EcsWorld
     {
         var id = IdOf<T>();
         var location = _actors.GetLocation(actor);
-        var source = _archetypes.Get(location.ArchetypeId);
+        var source = location.Archetype!;
 
         if (source.Has(id))
         {
             // Already present: overwrite in place (no-op for a tag, which has no column).
-            if (source.HasColumn(id))
-                ((IComponentStorage<T>)source.Storage(id)).Get(location.Index) = component;
+            if (source.HasColumn(typeof(T)))
+                ((IComponentStorage<T>)source.Storage(typeof(T))).Get(location.Index) = component;
             return;
         }
 
@@ -137,8 +136,8 @@ public sealed class EcsWorld
         var destination = ResolveAddTransition(source, id);
         var destinationRow = source.CopyRowTo(destination, location.Index);
 
-        if (destination.HasColumn(id))
-            ((IComponentStorage<T>)destination.Storage(id)).Get(destinationRow) = component;
+        if (destination.HasColumn(typeof(T)))
+            ((IComponentStorage<T>)destination.Storage(typeof(T))).Get(destinationRow) = component;
 
         RemoveSourceRow(actor, source, location.Index, destination, destinationRow);
     }
@@ -147,7 +146,7 @@ public sealed class EcsWorld
     {
         var id = IdOf<T>();
         var location = _actors.GetLocation(actor);
-        var source = _archetypes.Get(location.ArchetypeId);
+        var source = location.Archetype!;
 
         if (!source.Has(id))
             return;
@@ -169,7 +168,7 @@ public sealed class EcsWorld
     private (Archetype archetype, int row) Locate(Actor actor)
     {
         var location = _actors.GetLocation(actor);
-        return (_archetypes.Get(location.ArchetypeId), location.Index);
+        return (location.Archetype!, location.Index);
     }
 
     /// <summary>Removes the actor's old row from <paramref name="source"/> and points it at the destination row.</summary>
@@ -179,7 +178,7 @@ public sealed class EcsWorld
         if (removal.Moved)
             PatchRowIndex(removal.MovedActor, sourceRow);
 
-        _actors.SetLocation(actor, new ActorLocation { ArchetypeId = destination.Id, Index = destinationRow });
+        _actors.SetLocation(actor, new ActorLocation { Archetype = destination, Index = destinationRow });
     }
 
     /// <summary>Rewrites the row index of an actor that was swapped into a freed slot, keeping its archetype.</summary>
@@ -192,23 +191,23 @@ public sealed class EcsWorld
 
     private Archetype ResolveAddTransition(Archetype source, ComponentId component)
     {
-        if (source.TryGetAddEdge(component, out var destinationId))
-            return _archetypes.Get(destinationId);
+        if (source.TryGetAddEdge(component, out var destination))
+            return destination;
 
-        var destination = _archetypes.GetOrCreate(source.Signature.With(component));
-        source.SetAddEdge(component, destination.Id);
-        destination.SetRemoveEdge(component, source.Id);
+        destination = _archetypes.GetOrCreate(source.Signature.With(component));
+        source.SetAddEdge(component, destination);
+        destination.SetRemoveEdge(component, source);
         return destination;
     }
 
     private Archetype ResolveRemoveTransition(Archetype source, ComponentId component)
     {
-        if (source.TryGetRemoveEdge(component, out var destinationId))
-            return _archetypes.Get(destinationId);
+        if (source.TryGetRemoveEdge(component, out var destination))
+            return destination;
 
-        var destination = _archetypes.GetOrCreate(source.Signature.Without(component));
-        source.SetRemoveEdge(component, destination.Id);
-        destination.SetAddEdge(component, source.Id);
+        destination = _archetypes.GetOrCreate(source.Signature.Without(component));
+        source.SetRemoveEdge(component, destination);
+        destination.SetAddEdge(component, source);
         return destination;
     }
 }
