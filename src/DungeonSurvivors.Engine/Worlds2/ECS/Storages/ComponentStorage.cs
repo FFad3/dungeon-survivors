@@ -22,5 +22,17 @@ internal sealed class ComponentStorage<T> : IComponentStorage<T> where T : struc
     public void RemoveSwapBack(int index) => _components.RemoveSwapBack(index);
     public ref T Get(int index) => ref _components[index];
 
+    public void CopyTo(int index, IComponentStorage destination)
+    {
+        if (destination is not IComponentStorage<T> typed)
+            throw new ArgumentException(
+                $"Destination storage holds '{destination.ComponentType}', expected '{typeof(T)}'.",
+                nameof(destination));
+
+        typed.Add(_components[index]);
+    }
+
+    public IComponentStorage CreateEmpty() => new ComponentStorage<T>();
+
     public void Clear() => _components.Clear();
 }

@@ -19,6 +19,20 @@ internal interface IComponentStorage
     /// Add default value of component
     /// </summary>
     void AddDefault();
+
+    /// <summary>
+    /// Appends a copy of the element at <paramref name="index"/> in this storage into
+    /// <paramref name="destination"/>. Used to move a row between archetypes without knowing the
+    /// concrete component type; <paramref name="destination"/> must store the same component type.
+    /// </summary>
+    void CopyTo(int index, IComponentStorage destination);
+
+    /// <summary>
+    /// Creates a new, empty storage of the same component type. Lets an archetype build a column
+    /// from a prototype without knowing the concrete component type (and without reflection).
+    /// </summary>
+    IComponentStorage CreateEmpty();
+
     void Clear();
 }
 
