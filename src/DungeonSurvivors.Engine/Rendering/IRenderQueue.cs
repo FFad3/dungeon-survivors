@@ -1,20 +1,11 @@
-using System.Drawing;
-using DungeonSurvivors.Engine.Geometry;
+using DungeonSurvivors.Engine.Rendering.Commands;
 
 namespace DungeonSurvivors.Engine.Rendering;
 
 public interface IRenderQueue
 {
-    void DrawRectangle(in Rectangle2D rectangle, in Color color, int drawOrder = 0);
-
-    void DrawCircle(in Circle2D circle, in Color color, int drawOrder = 0);
-
-    void DrawLine(in Line2D line, float thickness, in Color color, int drawOrder = 0);
-
-    void DrawSprite(
-        in TextureHandle texture,
-        in Rectangle2D source,
-        in Rectangle2D destination,
-        in Color tint,
-        int drawOrder = 0);
+    void Enqueue<TCommand>(
+        in TCommand command,
+        int drawOrder = 0)
+        where TCommand : struct, IRenderCommand;
 }

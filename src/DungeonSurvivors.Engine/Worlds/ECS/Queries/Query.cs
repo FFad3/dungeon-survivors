@@ -4,7 +4,7 @@ using DungeonSurvivors.Engine.Worlds.ECS.Entities;
 
 namespace DungeonSurvivors.Engine.Worlds.ECS.Queries;
 
-public readonly struct Query : IEnumerable<EntityRef>
+public readonly struct Query
 {
     private readonly QueryContext _context;
     private readonly QueryDescription _description;
@@ -49,10 +49,7 @@ public readonly struct Query : IEnumerable<EntityRef>
 
         return new Enumerator(_context, archetypes);
     }
-
-    IEnumerator<EntityRef> IEnumerable<EntityRef>.GetEnumerator() => GetEnumerator();
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
+    
     public struct Enumerator : IEnumerator<EntityRef>
     {
         private readonly QueryContext _context;

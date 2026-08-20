@@ -1,5 +1,6 @@
-namespace DungeonSurvivors.Engine.Rendering.Pipeline;
+namespace DungeonSurvivors.Engine.Rendering.Commands;
 
-internal interface IRenderCommand
+public interface IRenderCommand
 {
+    void Execute(IRenderer renderer);
 }

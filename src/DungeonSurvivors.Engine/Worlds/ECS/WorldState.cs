@@ -163,5 +163,5 @@ internal sealed class WorldState
         }
     }
     
-    internal Query CreateQuery() => new Query();
+    internal Query CreateQuery() => new(_queryContext,QueryDescription.Empty);
 }

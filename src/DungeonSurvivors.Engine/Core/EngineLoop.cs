@@ -1,7 +1,6 @@
 using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Inputs;
 using DungeonSurvivors.Engine.Rendering;
-using DungeonSurvivors.Engine.Rendering.Pipeline;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
@@ -30,7 +29,6 @@ internal sealed class EngineLoop : IEngineLoop
     private const int MaxFixedSteps = 5;
 
     private readonly IWindow _window;
-    private readonly IRenderer _renderer;
     private readonly Input _input;
     private readonly IEngineTime _engineTime;
     private readonly World _world;
@@ -42,21 +40,20 @@ internal sealed class EngineLoop : IEngineLoop
     private bool _stopRequested;
 
     public EngineLoop(IWindow window,
-        IRenderer renderer,
         Input input,
         IEngineTime engineTime,
         World world,
         IAssetManager assets,
-        ISystemScheduler systems)
+        ISystemScheduler systems,
+        RenderPipeline renderPipeline)
     {
         _window = window;
-        _renderer = renderer;
         _input = input;
         _engineTime = engineTime;
         _systems = systems;
         _world = world;
         _assets = assets;
-        _renderPipeline = new RenderPipeline(window, renderer);
+        _renderPipeline = renderPipeline;
     }
 
     public bool IsRunning { get; private set; }

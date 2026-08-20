@@ -15,7 +15,9 @@ public static class Engine
         IRenderer renderer,
         IInputDevice inputDevice,
         IAssetManager assets,
-        Action<ISystemScheduleBuilder> configureSystems)
+        Action<ISystemScheduleBuilder>? configureSystems = null,
+        Action<IRenderPipelineBuilder>? configureRendering = null
+    )
     {
         ArgumentNullException.ThrowIfNull(assets);
         ArgumentNullException.ThrowIfNull(configureSystems);
@@ -28,14 +30,24 @@ public static class Engine
         configureSystems(systemBuilder);
         var scheduler = systemBuilder.Build();
 
-        var engineLoop = new EngineLoop(
+        var renderBuilder = new RenderPipelineBuilder();
+
+        BuiltInRenderSystems.AddTo(renderBuilder);
+        configureRendering?.Invoke(renderBuilder);
+
+        var renderPipeline = new RenderPipeline(
             window,
             renderer,
+            renderBuilder.Build());
+        
+        var engineLoop = new EngineLoop(
+            window,
             input,
             engineTime,
             world,
             assets,
-            scheduler);
+            scheduler,
+            renderPipeline);
 
         return new EngineHost(engineLoop);
     }

@@ -14,6 +14,7 @@ using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds.ECS.Entities;
+using DungeonSurvivors.Game;
 using Color = System.Drawing.Color;
 
 using var window = new RaylibWindow(new WindowSettings());
@@ -25,8 +26,11 @@ var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
 {
     // Game logic (movement, which drives the animator) runs before the
     // animation system advances, so Playing is up to date for this frame.
-    systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
-    systems.Add(new SpriteAnimationSystem(), UpdateStage.Update);
+    systems.Add(new MovementSystem(), UpdateStage.Update);
+    systems.Add(new SpawningSystem(), UpdateStage.Update);
+    systems.Add(new BallSystem(), UpdateStage.Update);
+    // systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
+    // systems.Add(new SpriteAnimationSystem(), UpdateStage.Update);
 });
 
 host.Run();

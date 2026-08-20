@@ -1,4 +1,4 @@
-namespace DungeonSurvivors.Engine.Rendering.Pipeline;
+namespace DungeonSurvivors.Engine.Rendering.Commands;
 
 internal readonly record struct RenderCommandRef(Type Type, int Index, int DrawOrder, int Sequence)
     : IComparable<RenderCommandRef>

@@ -1,4 +1,7 @@
 using System.Runtime.InteropServices;
+using DungeonSurvivors.Engine.Rendering.Cameras;
+using DungeonSurvivors.Engine.Rendering.Commands;
+using DungeonSurvivors.Engine.Rendering.Views;
 
 namespace DungeonSurvivors.Engine.Rendering.Frames;
 
@@ -6,18 +9,16 @@ internal sealed class RenderFrame
 {
     private readonly List<RenderView> _views = [];
     internal ReadOnlySpan<RenderView> Views => CollectionsMarshal.AsSpan(_views);
+    internal RenderQueue Commands { get; } = new();
 
-    internal void AddView(in RenderViewDescription description)
+    internal void AddView(in Camera2D camera, in Viewport viewport, int order)
     {
-        var view = new RenderView(description);
-        _views.Add(view);
+        _views.Add(new RenderView(camera, viewport, order));
     }
 
     public void Prepare()
     {
         _views.Sort();
-
-        foreach (var view in _views)
-            view.Prepare();
+        Commands.Sort();
     }
 }

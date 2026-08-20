@@ -1,10 +1,9 @@
-using System.Runtime.InteropServices;
-
-namespace DungeonSurvivors.Engine.Rendering.Pipeline;
+namespace DungeonSurvivors.Engine.Rendering.Commands;
 
 internal interface IRenderCommandBuffer
 {
     void Clear();
+    void Execute(int index, IRenderer renderer);
 }
 
 internal sealed class RenderCommandBuffer<TCommand> : IRenderCommandBuffer
@@ -15,10 +14,8 @@ internal sealed class RenderCommandBuffer<TCommand> : IRenderCommandBuffer
 
     internal void Add(in TCommand command) => _commands.Add(command);
 
-    internal ref readonly TCommand Get(int index)
-    {
-        return ref CollectionsMarshal.AsSpan(_commands)[index];
-    }
+    public void Execute(int index, IRenderer renderer)
+        => _commands[index].Execute(renderer);
 
     public void Clear() => _commands.Clear();
 }
