@@ -1,23 +1,14 @@
-using DungeonSurvivors.Engine.Events;
 using DungeonSurvivors.Engine.Worlds.ECS;
+using DungeonSurvivors.Engine.Worlds.ECS.Entities;
+using DungeonSurvivors.Engine.Worlds.ECS.Queries;
 
 namespace DungeonSurvivors.Engine.Worlds;
 
-public interface IWorld
+public sealed class World
 {
-    IEcsWorld Actors { get; }
-    IEventStore Events { get; }
-}
+    private readonly WorldState _worldState = new();
 
-internal sealed class World : IWorld
-{
-    private readonly EventStore _events = new();
-    private readonly EcsWorld _ecsWorld = new();
-    public IEventStore Events => _events;
-    public IEcsWorld Actors => _ecsWorld;
-
-    internal void AdvanceFrame()
-    {
-        _events.Commit();
-    }
+    public Query Query() => _worldState.CreateQuery();
+    public EntityRef CreateEntity() => new(_worldState, _worldState.Create());
+    public EntityRef GetRef(Entity entity) => new(_worldState, entity);
 }
