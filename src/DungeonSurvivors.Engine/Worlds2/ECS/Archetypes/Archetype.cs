@@ -1,137 +1,81 @@
-using System.Diagnostics.CodeAnalysis;
 using DungeonSurvivors.Engine.Utils;
-using DungeonSurvivors.Engine.Worlds2.ECS.Actors;
 using DungeonSurvivors.Engine.Worlds2.ECS.Components;
+using DungeonSurvivors.Engine.Worlds2.ECS.Entities;
 using DungeonSurvivors.Engine.Worlds2.ECS.Storages;
 
 namespace DungeonSurvivors.Engine.Worlds2.ECS.Archetypes;
 
-/// <summary>
-/// Result of removing a row via swap-back. When <see cref="Moved"/> is true the last row was
-/// moved into the freed slot, and <see cref="MovedActor"/> is the entity now occupying that row
-/// index — the caller must patch its <c>ActorLocation.Index</c> to the removed row.
-/// </summary>
-internal readonly record struct RowRemoval(bool Moved, Actor MovedActor);
-
-/// <summary>
-/// A table of entities that all share the exact same component set (<see cref="Signature"/>).
-/// Stores one parallel column per non-tag component (keyed by component <see cref="Type"/>) plus a
-/// row-aligned actor list; row <c>i</c> across every column and <see cref="ActorAt"/> is one entity.
-/// Caches structural-change edges as direct references to neighbour archetypes, so add/remove is an
-/// O(1) reference lookup after the first transition. The archetype is identified by its signature —
-/// there is no separate id.
-/// </summary>
 internal sealed class Archetype
 {
-    private readonly DenseArray<Actor> _actors;
-    private readonly Dictionary<Type, IComponentStorage> _columns;
-
-    private readonly Dictionary<ComponentId, Archetype> _addEdges = new();
-    private readonly Dictionary<ComponentId, Archetype> _removeEdges = new();
-
-    public ComponentSignature Signature { get; }
-
-    /// <summary>Number of rows (entities) currently stored.</summary>
-    public int Count => _actors.Count;
+    private readonly DenseArray<EntityId> _entities;
+    private readonly Dictionary<ComponentId, IComponentColumn> _columns;
 
     public Archetype(
-        ComponentSignature signature,
-        IReadOnlyDictionary<Type, IComponentStorage> columns,
+        ComponentSignature componentSignature,
+        Dictionary<ComponentId, IComponentColumn> columns,
         int initialCapacity = 16)
     {
-        Signature = signature;
-        _actors = new DenseArray<Actor>(initialCapacity);
-        _columns = new Dictionary<Type, IComponentStorage>(columns);
+        ComponentSignature = componentSignature;
+        _columns = columns;
+        _entities = new DenseArray<EntityId>(initialCapacity);
     }
 
-    // ---- membership ------------------------------------------------------
+    internal ReadOnlySpan<EntityId> Entities => _entities.AsSpan();
+    public ComponentSignature ComponentSignature { get; }
+    public int Count => _entities.Count;
 
-    /// <summary>Whether this archetype's set includes the component (tags included).</summary>
-    public bool Has(ComponentId component) => Signature.Contains(component);
-
-    /// <summary>Whether this archetype stores data for the component type (true for non-tags it holds).</summary>
-    public bool HasColumn(Type componentType) => _columns.ContainsKey(componentType);
-
-    /// <summary>The storage column for a non-tag component type. Throws if absent or a tag.</summary>
-    public IComponentStorage Storage(Type componentType)
+    public int Add(EntityId entityId)
     {
-        if (_columns.TryGetValue(componentType, out var storage))
-            return storage;
+        var index = _entities.Add(entityId);
 
-        throw new KeyNotFoundException($"Archetype has no column for '{componentType}'.");
+        foreach (var componentStorage in _columns.Values)
+            componentStorage.Add();
+
+        return index;
     }
 
-    // ---- row management --------------------------------------------------
-
-    /// <summary>Appends a row for <paramref name="actor"/> (every column default-initialised) and returns its index.</summary>
-    public int Add(Actor actor)
+    public EntityId? RemoveSwapBack(int index)
     {
-        var row = _actors.Add(actor);
+        if ((uint)index >= (uint)_entities.Count)
+            throw new ArgumentOutOfRangeException(nameof(index));
 
-        foreach (var column in _columns.Values)
-            column.AddDefault();
+        var lastIndex = _entities.Count - 1;
+        EntityId? moved = null;
 
-        return row;
+        if (index != lastIndex)
+            moved = _entities[lastIndex];
+
+        _entities.RemoveSwapBack(index);
+
+        foreach (var componentStorage in _columns.Values)
+            componentStorage.RemoveSwapBack(index);
+
+        return moved;
     }
 
-    /// <summary>Removes the row via swap-back across the actor list and every column; see <see cref="RowRemoval"/>.</summary>
-    public RowRemoval RemoveSwapBack(int row)
+    public ref T GetComponent<T>(ComponentId componentId, int row) where T : struct =>
+        ref GetColumn<T>(componentId).Get(row);
+
+    public void CopyRowTo(int sourceRow, Archetype dest, int destRow)
     {
-        if ((uint)row >= (uint)_actors.Count)
-            throw new ArgumentOutOfRangeException(nameof(row));
-
-        var lastRow = _actors.Count - 1;
-        var movedActor = _actors[lastRow];
-
-        foreach (var column in _columns.Values)
-            column.RemoveSwapBack(row);
-
-        _actors.RemoveSwapBack(row);
-
-        var moved = row != lastRow;
-        return new RowRemoval(moved, moved ? movedActor : default);
-    }
-
-    /// <summary>The entity currently stored at <paramref name="row"/>.</summary>
-    public Actor ActorAt(int row)
-    {
-        if ((uint)row >= (uint)_actors.Count)
-            throw new ArgumentOutOfRangeException(nameof(row));
-
-        return _actors[row];
-    }
-
-    /// <summary>
-    /// Appends a row in <paramref name="destination"/> for the actor at <paramref name="row"/>,
-    /// copying the components common to both archetypes (by type); returns the destination row.
-    /// The caller sets any component unique to the destination and removes the source row.
-    /// </summary>
-    public int CopyRowTo(Archetype destination, int row)
-    {
-        var destinationRow = destination._actors.Add(ActorAt(row));
-
-        foreach (var (componentType, destinationColumn) in destination._columns)
+        foreach (var (componentId, sourceColumn) in _columns)
         {
-            if (_columns.TryGetValue(componentType, out var sourceColumn))
-                sourceColumn.CopyTo(row, destinationColumn);
-            else
-                destinationColumn.AddDefault();
-        }
+            if (!dest._columns.TryGetValue(componentId, out var destinationColumn))
+                continue;
 
-        return destinationRow;
+            sourceColumn.CopyTo(sourceRow, destinationColumn, destRow);
+        }
     }
 
-    // ---- transition edge cache ------------------------------------------
+    private IComponentColumn<T> GetColumn<T>(ComponentId componentId) where T : struct
+    {
+        if (_columns.TryGetValue(componentId, out var value))
+            return (IComponentColumn<T>)value;
 
-    public bool TryGetAddEdge(ComponentId component, [MaybeNullWhen(false)] out Archetype destination) =>
-        _addEdges.TryGetValue(component, out destination);
+        throw new KeyNotFoundException();
+    }
 
-    public void SetAddEdge(ComponentId component, Archetype destination) =>
-        _addEdges[component] = destination;
+    internal EntityId GetEntityId(int row) => _entities[row];
 
-    public bool TryGetRemoveEdge(ComponentId component, [MaybeNullWhen(false)] out Archetype destination) =>
-        _removeEdges.TryGetValue(component, out destination);
-
-    public void SetRemoveEdge(ComponentId component, Archetype destination) =>
-        _removeEdges[component] = destination;
+    public bool Has(ComponentId componentId) => ComponentSignature.Contains(componentId);
 }
