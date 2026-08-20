@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace DungeonSurvivors.Engine.Worlds2.ECS.Components;
 
 internal readonly struct ComponentSignature : IEquatable<ComponentSignature>
@@ -10,6 +12,9 @@ internal readonly struct ComponentSignature : IEquatable<ComponentSignature>
     {
         _mask = mask;
     }
+    
+    public bool IsEmpty => Bits.Length == 0;
+    public static ComponentSignature Empty => default;
 
     public ComponentSignature With(ComponentId id)
     {
@@ -56,6 +61,22 @@ internal readonly struct ComponentSignature : IEquatable<ComponentSignature>
 
         return true;
     }
+    
+    public bool ContainsAny(ComponentSignature other)
+    {
+        var length = Math.Min(Bits.Length, other.Bits.Length);
+
+        for (var i = 0; i < length; i++)
+        {
+            if ((Bits[i] & other.Bits[i]) != 0)
+                return true;
+        }
+
+        return false;
+    }
+
+    public bool ContainsNone(ComponentSignature other)
+        => !ContainsAny(other);
 
     public bool Contains(ComponentId id)
     {
@@ -94,42 +115,7 @@ internal readonly struct ComponentSignature : IEquatable<ComponentSignature>
 
         return hash.ToHashCode();
     }
-
-    private static ComponentSignature Compress(ulong[] mask)
-    {
-        var length = mask.Length;
-
-        while (length > 0 && mask[length - 1] == 0)
-            length--;
-
-        return length == mask.Length
-            ? new ComponentSignature(mask)
-            : new ComponentSignature(mask[..length]);
-    }
-
-    public IEnumerable<ComponentId> GetComponentIds()
-    {
-        if (_mask is null)
-            yield break;
-
-        for (var wordIndex = 0; wordIndex < _mask.Length; wordIndex++)
-        {
-            var word = _mask[wordIndex];
-
-            for (var bitIndex = 0; bitIndex < WordSize; bitIndex++)
-            {
-                var bit = 1UL << bitIndex;
-
-                if ((word & bit) == 0)
-                    continue;
-
-                var componentId = wordIndex * WordSize + bitIndex;
-
-                yield return new ComponentId(componentId);
-            }
-        }
-    }
-
+    
     private ulong GetWord(int index)
     {
         if (_mask is null || (uint)index >= (uint)_mask.Length)
@@ -174,5 +160,66 @@ internal readonly struct ComponentSignature : IEquatable<ComponentSignature>
             mask[i] = left.GetWord(i) ^ right.GetWord(i);
 
         return Compress(mask);
+    }
+    
+    private static ComponentSignature Compress(ulong[] mask)
+    {
+        var length = mask.Length;
+
+        while (length > 0 && mask[length - 1] == 0)
+            length--;
+
+        return length == mask.Length
+            ? new ComponentSignature(mask)
+            : new ComponentSignature(mask[..length]);
+    }
+
+    public Enumerator GetEnumerator() => new(_mask);
+
+    public IEnumerable<ComponentId> GetComponentIds()
+    {
+        foreach (var id in this)
+            yield return id;
+    }
+
+    public struct Enumerator
+    {
+        private readonly ulong[]? _mask;
+
+        private int _wordIndex;
+        private ulong _remaining;
+
+        public ComponentId Current { get; private set; }
+
+        internal Enumerator(ulong[]? mask)
+        {
+            _mask = mask;
+            _wordIndex = -1;
+            _remaining = 0;
+            Current = default;
+        }
+
+        public bool MoveNext()
+        {
+            while (_remaining == 0)
+            {
+                _wordIndex++;
+
+                if (_mask is null || _wordIndex >= _mask.Length)
+                    return false;
+
+                _remaining = _mask[_wordIndex];
+            }
+
+            var bitIndex = BitOperations.TrailingZeroCount(_remaining);
+
+            Current = new ComponentId(
+                _wordIndex * WordSize + bitIndex
+            );
+
+            _remaining &= _remaining - 1;
+
+            return true;
+        }
     }
 }
