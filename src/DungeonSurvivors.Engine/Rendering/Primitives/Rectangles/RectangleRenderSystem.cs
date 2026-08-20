@@ -7,9 +7,9 @@ namespace DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 
 internal sealed class RectangleRenderSystem : IRenderSystem
 {
-    public void Execute(IWorld world, RenderContext context)
+    public void Execute(World world, RenderContext context)
     {
-        foreach (var view in world.Actors.Query<Transform2D, RectangleRenderer>())
+        foreach (var view in world.Query().With<Transform2D>().With<RectangleRenderer>())
         {
             ref readonly var transform = ref view.Get<Transform2D>();
             ref readonly var rectangleRenderer = ref view.Get<RectangleRenderer>();

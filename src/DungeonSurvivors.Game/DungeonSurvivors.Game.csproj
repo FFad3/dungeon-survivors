@@ -9,7 +9,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DungeonSurvivors.Engine.Platform.Raylib\DungeonSurvivors.Engine.Platform.Raylib.csproj" />
-    <ProjectReference Include="..\DungeonSurvivors.Engine.Raylib\DungeonSurvivors.Engine.Raylib.csproj" />
     <ProjectReference Include="..\DungeonSurvivors.Engine\DungeonSurvivors.Engine.csproj" />
   </ItemGroup>
 

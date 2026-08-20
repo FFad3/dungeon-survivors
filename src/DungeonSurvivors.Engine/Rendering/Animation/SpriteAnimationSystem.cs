@@ -12,9 +12,7 @@ public sealed class SpriteAnimationSystem : ISystem
 {
     public void Update(in SystemUpdateContext context)
     {
-        var actors = context.World.Actors;
-
-        foreach (var view in actors.Query<SpriteAnimator, SpriteRenderer>())
+        foreach (var view in context.World.Query().With<SpriteAnimator>().With<SpriteRenderer>())
         {
             ref var animator = ref view.Get<SpriteAnimator>();
 

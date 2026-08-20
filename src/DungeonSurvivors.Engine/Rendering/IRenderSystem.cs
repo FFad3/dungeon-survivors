@@ -5,5 +5,5 @@ namespace DungeonSurvivors.Engine.Rendering;
 
 public interface IRenderSystem
 {
-    void Execute(IWorld world, RenderContext context);
+    void Execute(World world, RenderContext context);
 }

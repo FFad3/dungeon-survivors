@@ -126,7 +126,7 @@ internal sealed class EngineLoop : IEngineLoop
 
         // Rendering is driven by the pipeline, not a system stage.
         _renderPipeline.Render(_world);
-        _world.AdvanceFrame();
+        //_world.AdvanceFrame();
     }
 
     private void RunStage(UpdateStage stage, float deltaTime)

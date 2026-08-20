@@ -7,9 +7,9 @@ namespace DungeonSurvivors.Engine.Rendering.Sprites;
 
 internal sealed class SpriteRenderSystem : IRenderSystem
 {
-    public void Execute(IWorld world, RenderContext context)
+    public void Execute(World world, RenderContext context)
     {
-        foreach (var view in world.Actors.Query<Transform2D, SpriteRenderer>())
+        foreach (var view in world.Query().With<Transform2D>().With<SpriteRenderer>())
         {
             ref readonly var transform = ref view.Get<Transform2D>();
             ref readonly var spriteRenderer = ref view.Get<SpriteRenderer>();

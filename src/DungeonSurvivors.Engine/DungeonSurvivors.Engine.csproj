@@ -15,8 +15,4 @@
     <InternalsVisibleTo Include="DungeonSurvivors.Engine.Tests" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Games\" />
-  </ItemGroup>
-
 </Project>
