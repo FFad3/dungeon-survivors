@@ -17,7 +17,10 @@ public static class Profiler
 
     public static void Print()
     {
-        Console.WriteLine($"{new string('=',5)}MEASUREMENTS{new string('=',5)}");
+        Console.WriteLine();
+        Console.WriteLine("===== PROFILER =====");
+        Console.WriteLine($"{"Name",-25} {"Avg [ms]",12} {"Avg [ns]",14} {"Samples",10}");
+        
         foreach (var (name, entry) in _entries)
         {
             if (entry.Samples == 0)
@@ -25,10 +28,13 @@ public static class Profiler
 
             var avgTicks = (double)entry.TotalTicks / entry.Samples;
             var avgMs = avgTicks * 1000.0 / Stopwatch.Frequency;
+            var avgNs = avgTicks * 1_000_000_000.0 / Stopwatch.Frequency;
 
-            Console.WriteLine(
-                $"{name}: {avgMs:F4} ms avg ({entry.Samples} samples)");
+           
+            Console.WriteLine($"{name,-25} {avgMs,12:F4} {avgNs,14:F2} {entry.Samples,10}");
         }
+        
+        Console.WriteLine(new string('-', 65));
     }
 
     private static void Add(string name, long ticks)

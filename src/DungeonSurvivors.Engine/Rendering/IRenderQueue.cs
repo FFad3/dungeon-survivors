@@ -8,4 +8,6 @@ public interface IRenderQueue
         in TCommand command,
         int drawOrder = 0)
         where TCommand : struct, IRenderCommand;
+
+    CommandWriter<T> GetWriter<T>() where T : struct, IRenderCommand;
 }

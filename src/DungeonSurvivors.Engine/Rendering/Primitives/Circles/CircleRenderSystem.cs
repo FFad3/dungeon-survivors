@@ -8,14 +8,14 @@ internal sealed class CircleRenderSystem : IRenderSystem
 {
     public void Execute(World world, IRenderQueue commands)
     {
-        foreach (var entity in world.Query().With<Transform2D>().With<CircleRenderer>())
-        {
-            ref readonly var transform = ref entity.Get<Transform2D>();
-            ref readonly var circleRenderer = ref entity.Get<CircleRenderer>();
-
-            var circle = new Circle2D(transform.Position, circleRenderer.Radius);
-
-            commands.Enqueue(new DrawCircleCommand(circle, circleRenderer.Color), circleRenderer.Layer);
-        }
+        var writer = commands.GetWriter<DrawCircleCommand>();
+        world.Query()
+            .With<Transform2D>()
+            .With<CircleRenderer>()
+            .ForEach((ref Transform2D transform, ref CircleRenderer circleRenderer) =>
+            {
+                var circle = new Circle2D(transform.Position, circleRenderer.Radius);
+                writer.Write(new DrawCircleCommand(circle, circleRenderer.Color), circleRenderer.Layer);
+            });
     }
 }

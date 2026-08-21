@@ -21,7 +21,7 @@ internal sealed class ComponentRegistry
         var descriptor = new ComponentDescriptor(
             id,
             type,
-            static () => new ComponentColumn<T>());
+            static (id) => new ComponentColumn<T>(id));
 
         _descriptors.Add(descriptor);
         _idsByType.Add(type, id);

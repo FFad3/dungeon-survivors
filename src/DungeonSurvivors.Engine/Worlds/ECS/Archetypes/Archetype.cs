@@ -8,15 +8,21 @@ namespace DungeonSurvivors.Engine.Worlds.ECS.Archetypes;
 internal sealed class Archetype
 {
     private readonly DenseArray<Entity> _entities;
-    private readonly Dictionary<ComponentId, IComponentColumn> _columns;
+    private readonly Dictionary<ComponentId, IComponentColumn> _columnsById = new();
+    private readonly Dictionary<Type, IComponentColumn> _columnsByType = new();
 
     public Archetype(
         ComponentSignature componentSignature,
-        Dictionary<ComponentId, IComponentColumn> columns,
+        IEnumerable<IComponentColumn> columns,
         int initialCapacity = 16)
     {
         ComponentSignature = componentSignature;
-        _columns = columns;
+        foreach (var column in columns)
+        {
+            _columnsById.Add(column.ComponentId, column);
+            _columnsByType.Add(column.ComponentType, column);
+        }
+
         _entities = new DenseArray<Entity>(initialCapacity);
     }
 
@@ -28,7 +34,7 @@ internal sealed class Archetype
     {
         var index = _entities.Add(entity);
 
-        foreach (var componentStorage in _columns.Values)
+        foreach (var componentStorage in _columnsById.Values)
             componentStorage.Add();
 
         return index;
@@ -47,7 +53,7 @@ internal sealed class Archetype
 
         _entities.RemoveSwapBack(index);
 
-        foreach (var componentStorage in _columns.Values)
+        foreach (var componentStorage in _columnsById.Values)
             componentStorage.RemoveSwapBack(index);
 
         return moved;
@@ -56,24 +62,36 @@ internal sealed class Archetype
     public ref T GetComponent<T>(ComponentId componentId, int row) where T : struct =>
         ref GetColumn<T>(componentId).Get(row);
 
+    public ref T GetComponent<T>(int row) where T : struct =>
+        ref GetColumn<T>().Get(row);
+
     public void CopyRowTo(int sourceRow, Archetype dest, int destRow)
     {
-        foreach (var (componentId, sourceColumn) in _columns)
+        foreach (var (componentId, sourceColumn) in _columnsById)
         {
-            if (!dest._columns.TryGetValue(componentId, out var destinationColumn))
+            if (!dest._columnsById.TryGetValue(componentId, out var destinationColumn))
                 continue;
 
             sourceColumn.CopyTo(sourceRow, destinationColumn, destRow);
         }
     }
 
-    private IComponentColumn<T> GetColumn<T>(ComponentId componentId) where T : struct
+    internal IComponentColumn<T> GetColumn<T>(ComponentId componentId) where T : struct
     {
-        if (_columns.TryGetValue(componentId, out var value))
+        if (_columnsById.TryGetValue(componentId, out var value))
+            return (IComponentColumn<T>)value;
+
+        throw new KeyNotFoundException();
+    }
+
+    internal IComponentColumn<T> GetColumn<T>() where T : struct
+    {
+        if (_columnsByType.TryGetValue(typeof(T), out var value))
             return (IComponentColumn<T>)value;
 
         throw new KeyNotFoundException();
     }
 
     public bool Has(ComponentId componentId) => ComponentSignature.Contains(componentId);
+    public bool Has<T>() => _columnsByType.ContainsKey(typeof(T));
 }

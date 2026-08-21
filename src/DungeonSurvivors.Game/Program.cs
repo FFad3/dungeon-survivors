@@ -17,7 +17,10 @@ using DungeonSurvivors.Engine.Worlds.ECS.Entities;
 using DungeonSurvivors.Game;
 using Color = System.Drawing.Color;
 
-using var window = new RaylibWindow(new WindowSettings());
+using var window = new RaylibWindow(new WindowSettings()
+{
+    Mode = WindowMode.Fullscreen
+});
 using var inputDevice = new RaylibInputDevice();
 using var assets = new RaylibTextureAssetManager();
 var renderer = new RaylibRenderer(assets);

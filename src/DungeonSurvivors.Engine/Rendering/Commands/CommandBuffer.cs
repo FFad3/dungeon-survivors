@@ -14,8 +14,7 @@ internal sealed class RenderCommandBuffer<TCommand> : IRenderCommandBuffer
 
     internal void Add(in TCommand command) => _commands.Add(command);
 
-    public void Execute(int index, IRenderer renderer)
-        => _commands[index].Execute(renderer);
+    public void Execute(int index, IRenderer renderer) => _commands[index].Execute(renderer);
 
     public void Clear() => _commands.Clear();
 }

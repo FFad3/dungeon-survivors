@@ -1,9 +1,7 @@
 using System.Drawing;
 using System.Numerics;
 using DungeonSurvivors.Engine.Rendering.Cameras;
-using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
-using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Worlds;
@@ -16,23 +14,25 @@ public sealed class SpawningSystem : ISystem
     private const float MinSize = 5f;
     private const float MaxSize = 5f;
     private float _current = Tick;
-    private const int MaxCount = 10_000;
+    private const int MaxCount = 200_000;
     private int _count = 0;
     private bool _initialized = false;
+
     public void Update(in SystemUpdateContext context)
     {
-        if (!_initialized)
-        {
-            SpawnCamera(context.World);
+        if (_initialized)
+            return;
 
-            for (int i = 0; i < MaxCount; i++)
-            {
-                Spawn(context.World);
-            }
-            _initialized = true;
+        SpawnCamera(context.World);
+
+        for (int i = 0; i < MaxCount; i++)
+        {
+            Spawn(context.World);
         }
-        
-        
+
+        _initialized = true;
+
+
         // if(_count >= MaxCount)
         //     return;
         //

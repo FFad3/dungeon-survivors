@@ -5,7 +5,7 @@ using DungeonSurvivors.Engine.Windowing;
 
 namespace DungeonSurvivors.Engine.Rendering.Frames;
 
-internal readonly struct  RenderFrameExecutor
+internal readonly struct RenderFrameExecutor
 {
     private readonly IRenderer _renderer;
 
@@ -28,11 +28,12 @@ internal readonly struct  RenderFrameExecutor
             _renderer.SetViewport(outputViewport);
             _renderer.Clear(Color.Black);
 
-            foreach (var view in frame.Views)
+            var views = frame.Views;
+            for (int i = 0; i < views.Length; i++)
             {
-                ExecuteView(view, frame.Commands);
+                ExecuteView(views[i], frame.Commands);
             }
-            
+
             _renderer.SetViewport(outputViewport);
             _renderer.DrawFrameRate(10, 10);
         }

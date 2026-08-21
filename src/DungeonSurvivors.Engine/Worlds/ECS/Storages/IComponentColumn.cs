@@ -1,3 +1,5 @@
+using DungeonSurvivors.Engine.Worlds.ECS.Components;
+
 namespace DungeonSurvivors.Engine.Worlds.ECS.Storages;
 
 /// <summary>
@@ -7,6 +9,8 @@ namespace DungeonSurvivors.Engine.Worlds.ECS.Storages;
 /// </summary>
 internal interface IComponentColumn
 {
+    ComponentId ComponentId { get; }
+
     /// <summary>
     /// Gets the type of component stored in this storage.
     /// </summary>
@@ -60,4 +64,6 @@ internal interface IComponentColumn<T> : IComponentColumn
     /// <param name="index">The zero-based index of the component.</param>
     /// <returns>A mutable reference to the stored component.</returns>
     ref T Get(int index);
+    
+    Span<T> AsSpan();
 }

@@ -1,3 +1,5 @@
+using DungeonSurvivors.Engine.Utils;
+
 namespace DungeonSurvivors.Engine.Systems;
 
 /// <summary>
@@ -18,9 +20,13 @@ internal sealed class SystemSchedule
 
     public void Execute(in SystemUpdateContext context)
     {
-        foreach (ISystem system in _systems)
+        for (int i = 0; i < _systems.Length; i++)
         {
-            system.Update(context);
+            var system = _systems[i];
+            using (Profiler.Measure(system.GetType().Name))
+            {
+                system.Update(context);
+            }
         }
     }
 }

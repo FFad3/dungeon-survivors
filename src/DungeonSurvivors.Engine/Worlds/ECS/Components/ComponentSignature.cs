@@ -110,8 +110,10 @@ internal readonly struct ComponentSignature : IEquatable<ComponentSignature>
     {
         var hash = new HashCode();
 
-        foreach (var word in Bits)
-            hash.Add(word);
+        for (int i = 0; i < Bits.Length; i++)
+        {
+            hash.Add(Bits[i]);
+        }
 
         return hash.ToHashCode();
     }

@@ -24,21 +24,21 @@ internal sealed class ArchetypeRegistry(ComponentRegistry components)
 
     private Archetype Create(ComponentSignature signature)
     {
-        var columns = new Dictionary<ComponentId, IComponentColumn>();
+        var columns = new List<IComponentColumn>();
 
         foreach (var componentId in signature)
         {
-            columns.Add(componentId, components.CreateColumn(componentId));
+            columns.Add(components.CreateColumn(componentId));
         }
 
         var archetype = new Archetype(signature, columns);
         _queries.Add(archetype);
         return archetype;
     }
-    
+
     public IReadOnlyList<Archetype> GetMatching(
         in QueryDescription description)
     {
-        return _queries.GetMatching( description, _store.All);
+        return _queries.GetMatching(description, _store.All);
     }
 }

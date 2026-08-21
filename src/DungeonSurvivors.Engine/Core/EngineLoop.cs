@@ -2,6 +2,7 @@ using DungeonSurvivors.Engine.Assets;
 using DungeonSurvivors.Engine.Inputs;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Systems;
+using DungeonSurvivors.Engine.Utils;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
 
@@ -66,6 +67,7 @@ internal sealed class EngineLoop : IEngineLoop
         IsRunning = true;
         _stopRequested = false;
 
+        var c = 0;
         try
         {
             _engineTime.Start();
@@ -79,6 +81,10 @@ internal sealed class EngineLoop : IEngineLoop
                     break;
 
                 ExecuteFrame(_engineTime.DeltaTime);
+                c++;
+                
+                if (c % 100 == 0)
+                    Profiler.Print();
             }
         }
         finally
@@ -122,7 +128,11 @@ internal sealed class EngineLoop : IEngineLoop
         RunStage(UpdateStage.LateUpdate, deltaTime);
 
         // Rendering is driven by the pipeline, not a system stage.
-        _renderPipeline.Render(_world);
+
+        using (Profiler.Measure("Render"))
+        {
+            _renderPipeline.Render(_world);
+        }
         //_world.AdvanceFrame();
     }
 

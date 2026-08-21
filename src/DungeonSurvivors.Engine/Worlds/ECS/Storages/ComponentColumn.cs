@@ -1,16 +1,19 @@
 using DungeonSurvivors.Engine.Utils;
+using DungeonSurvivors.Engine.Worlds.ECS.Components;
 
 namespace DungeonSurvivors.Engine.Worlds.ECS.Storages;
 
 /// <inheritdoc />
 internal sealed class ComponentColumn<T> : IComponentColumn<T> where T : struct
 {
-    private readonly DenseArray<T> _components;
+    public ComponentId ComponentId { get; }
     public Type ComponentType => typeof(T);
+    private readonly DenseArray<T> _components;
     public int Count => _components.Count;
 
-    public ComponentColumn(int initialCapacity = 16)
+    public ComponentColumn(ComponentId componentId, int initialCapacity = 16)
     {
+        ComponentId = componentId;
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(initialCapacity);
         _components = new DenseArray<T>(initialCapacity);
     }
@@ -26,4 +29,6 @@ internal sealed class ComponentColumn<T> : IComponentColumn<T> where T : struct
         var dest = (IComponentColumn<T>)destination;
         dest.Get(destinationIndex) = _components[sourceIndex];
     }
+
+    public Span<T> AsSpan() => _components.AsSpan();
 }

@@ -50,6 +50,42 @@ public readonly struct Query
         return new Enumerator(_context, archetypes);
     }
 
+    public void ForEach<T1, T2>(RefAction<T1, T2> action)
+        where T1 : struct
+        where T2 : struct
+    {
+        var archetypes = _context.GetMatching(_description);
+        for (int i = 0; i < archetypes.Count; i++)
+        {
+            var archetype = archetypes[i];
+
+            var col1 = archetype.GetColumn<T1>().AsSpan();
+            var col2 = archetype.GetColumn<T2>().AsSpan();
+
+            for (int j = 0; j < archetype.Count; j++)
+                action(ref col1[j], ref col2[j]);
+        }
+    }
+
+    public void ForEach<T1, T2, T3>(RefAction<T1, T2, T3> action)
+        where T1 : struct
+        where T2 : struct
+        where T3 : struct
+    {
+        var archetypes = _context.GetMatching(_description);
+        for (int i = 0; i < archetypes.Count; i++)
+        {
+            var archetype = archetypes[i];
+
+            var col1 = archetype.GetColumn<T1>().AsSpan();
+            var col2 = archetype.GetColumn<T2>().AsSpan();
+            var col3 = archetype.GetColumn<T3>().AsSpan();
+
+            for (int j = 0; j < archetype.Count; j++)
+                action(ref col1[j], ref col2[j], ref col3[j]);
+        }
+    }
+
     public struct Enumerator : IEnumerator<EntityRef>
     {
         private readonly QueryContext _context;
@@ -104,3 +140,17 @@ public readonly struct Query
         public void Reset() => throw new NotSupportedException();
     }
 }
+
+public delegate void RefAction<T1, T2>(
+    ref T1 component1,
+    ref T2 component2)
+    where T1 : struct
+    where T2 : struct;
+
+public delegate void RefAction<T1, T2, T3>(
+    ref T1 component1,
+    ref T2 component2,
+    ref T3 component3)
+    where T1 : struct
+    where T2 : struct
+    where T3 : struct;

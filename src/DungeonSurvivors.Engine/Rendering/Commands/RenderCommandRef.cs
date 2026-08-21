@@ -1,16 +1,9 @@
 namespace DungeonSurvivors.Engine.Rendering.Commands;
 
-internal readonly record struct RenderCommandRef(Type Type, int Index, int DrawOrder, int Sequence)
-    : IComparable<RenderCommandRef>
+internal readonly record struct RenderCommandRef(IRenderCommandBuffer Buffer, int Index)
 {
-    public int CompareTo(RenderCommandRef other)
+    public void Execute(IRenderer renderer)
     {
-        var drawOrderComparison =
-            DrawOrder.CompareTo(other.DrawOrder);
-
-        if (drawOrderComparison != 0)
-            return drawOrderComparison;
-
-        return Sequence.CompareTo(other.Sequence);
+        Buffer.Execute(Index, renderer);
     }
 }

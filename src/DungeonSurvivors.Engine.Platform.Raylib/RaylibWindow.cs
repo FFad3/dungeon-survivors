@@ -11,12 +11,12 @@ public sealed class RaylibWindow : IWindow
     {
         if (string.IsNullOrWhiteSpace(settings.Title))
             throw new ArgumentException("Window title cannot be empty.", nameof(settings));
-
-        Raylib_cs.Raylib.SetTargetFPS(144);
         
-        Raylib_cs.Raylib.SetConfigFlags(
-            ConfigFlags.VSyncHint |
-            ConfigFlags.Msaa4xHint | ConfigFlags.HighDpiWindow);
+        var flags = ConfigFlags.VSyncHint |
+                    ConfigFlags.Msaa4xHint |
+                    ConfigFlags.HighDpiWindow;
+        
+        Raylib_cs.Raylib.SetConfigFlags(flags);
         
         Raylib_cs.Raylib.InitWindow(
             settings.Info.Width,
@@ -25,7 +25,11 @@ public sealed class RaylibWindow : IWindow
 
         if (!Raylib_cs.Raylib.IsWindowReady())
             throw new InvalidOperationException("Raylib failed to create the window.");
+        
+        if (settings.Mode == WindowMode.Fullscreen)
+            EnterFullscreen();
 
+        Raylib_cs.Raylib.SetTargetFPS(144);
         Raylib_cs.Raylib.SetExitKey(KeyboardKey.Null);
     }
 
@@ -52,5 +56,17 @@ public sealed class RaylibWindow : IWindow
             Raylib_cs.Raylib.CloseWindow();
 
         _isDisposed = true;
+    }
+    
+    private static void EnterFullscreen()
+    {
+        var monitor = Raylib_cs.Raylib.GetCurrentMonitor();
+
+        var width = Raylib_cs.Raylib.GetMonitorWidth(monitor);
+        var height = Raylib_cs.Raylib.GetMonitorHeight(monitor);
+
+        Raylib_cs.Raylib.SetWindowMonitor(monitor);
+        Raylib_cs.Raylib.SetWindowSize(width, height);
+        Raylib_cs.Raylib.ToggleFullscreen();
     }
 }

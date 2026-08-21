@@ -47,13 +47,8 @@ internal sealed class WorldState
 
     internal ref T Get<T>(Entity entity) where T : struct
     {
-        var componentId = _components.GetId<T>();
         var location = _entities.GetLocation(entity);
-
-        if (!location.Archetype.Has(componentId))
-            throw new InvalidOperationException($"Entity {entity} does not contain component {typeof(T).Name}.");
-
-        return ref location.Archetype.GetComponent<T>(componentId, location.Row);
+        return ref location.Archetype.GetComponent<T>(location.Row);
     }
 
     internal bool Contains<T>(Entity entity, in T component) where T : struct

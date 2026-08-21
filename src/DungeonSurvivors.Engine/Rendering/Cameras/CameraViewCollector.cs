@@ -13,26 +13,22 @@ internal sealed class CameraViewCollector
     {
         var outputSize = new Vector2(windowInfo.Width, windowInfo.Height);
 
-        foreach (var cameraRef in world.Query()
-                     .With<Transform2D>()
-                     .With<Camera2DComponent>()
-                     .With<CameraOutputComponent>()
-                )
-        {
-            ref readonly var transform = ref cameraRef.Get<Transform2D>();
-            ref readonly var cameraSettings = ref cameraRef.Get<Camera2DComponent>();
-            ref readonly var cameraOutput = ref cameraRef.Get<CameraOutputComponent>();
+        world.Query()
+            .With<Transform2D>()
+            .With<Camera2DComponent>()
+            .With<CameraOutputComponent>()
+            .ForEach((ref Transform2D transform, ref Camera2DComponent cameraSettings, ref CameraOutputComponent cameraOutput) =>
+            {
+                var viewport = ToViewPort(cameraOutput.Viewport, outputSize);
 
-            var viewport = ToViewPort(cameraOutput.Viewport, outputSize);
+                var renderCamera = new Camera2D(
+                    viewport.Center,
+                    transform.Position,
+                    0f, // should be from transform
+                    cameraSettings.Zoom);
 
-            var renderCamera = new Camera2D(
-                viewport.Center,
-                transform.Position,
-                0f, // should be from transform
-                cameraSettings.Zoom);
-
-            frame.AddView(renderCamera, viewport, cameraOutput.Order);
-        }
+                frame.AddView(renderCamera, viewport, cameraOutput.Order);
+            });
     }
 
     private static Viewport ToViewPort(in NormalizedViewport viewport, in Vector2 windowSize)

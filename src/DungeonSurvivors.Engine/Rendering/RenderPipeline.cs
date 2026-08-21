@@ -1,5 +1,6 @@
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Frames;
+using DungeonSurvivors.Engine.Utils;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds;
 
@@ -32,25 +33,37 @@ internal sealed class RenderPipeline
 
     private void BuildViews(RenderPipelineContext context)
     {
-        _cameraViewCollector.Collect(context.World, context.Frame, context.OutputInfo);
+        using (Profiler.Measure("RENDER1"))
+        {
+            _cameraViewCollector.Collect(context.World, context.Frame, context.OutputInfo);
+        }
     }
 
     private void CollectRenderCommands(RenderPipelineContext context)
     {
-        for (int i = 0; i < _renderSystems.Length; i++)
+        using (Profiler.Measure("RENDER2"))
         {
-            _renderSystems[i].Execute(context.World, context.Frame.Commands);
+            for (int i = 0; i < _renderSystems.Length; i++)
+            {
+                _renderSystems[i].Execute(context.World, context.Frame.Commands);
+            }
         }
     }
 
     private static void PrepareFrame(RenderPipelineContext context)
     {
-        context.Frame.Prepare();
+        using (Profiler.Measure("RENDER3"))
+        {
+            context.Frame.Prepare();
+        }
     }
 
     private void ExecuteFrame(RenderPipelineContext context)
     {
-        _executor.Execute(context.Frame, context.OutputInfo);
+        using (Profiler.Measure("RENDER4"))
+        {
+            _executor.Execute(context.Frame, context.OutputInfo);
+        }
     }
 
     private readonly struct RenderPipelineContext

@@ -9,7 +9,7 @@ internal sealed class RenderFrame
 {
     private readonly List<RenderView> _views = [];
     internal ReadOnlySpan<RenderView> Views => CollectionsMarshal.AsSpan(_views);
-    internal RenderQueue Commands { get; } = new();
+    public RenderQueue Commands { get; } = new();
 
     internal void AddView(in Camera2D camera, in Viewport viewport, int order)
     {
@@ -19,6 +19,6 @@ internal sealed class RenderFrame
     public void Prepare()
     {
         _views.Sort();
-        Commands.Sort();
+        Commands.Prepare();
     }
 }
