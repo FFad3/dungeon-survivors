@@ -49,7 +49,7 @@ public readonly struct Query
 
         return new Enumerator(_context, archetypes);
     }
-    
+
     public struct Enumerator : IEnumerator<EntityRef>
     {
         private readonly QueryContext _context;
@@ -57,6 +57,7 @@ public readonly struct Query
 
         private int _archetypeIndex;
         private int _row;
+        private Archetype? _archetype;
 
         public EntityRef Current { get; private set; }
 
@@ -65,32 +66,33 @@ public readonly struct Query
             _context = context;
             _archetypes = archetypes;
 
-            _archetypeIndex = 0;
-            _row = -1;
+            _archetypeIndex = -1;
+            _row = 0;
+            _archetype = null;
 
             Current = default;
         }
 
         public bool MoveNext()
         {
-            while (_archetypeIndex < _archetypes.Count)
+            while (true)
             {
-                var archetype = _archetypes[_archetypeIndex];
-
-                _row++;
-
-                if (_row < archetype.Count)
+                if (_archetype is not null && _row < _archetype.Count)
                 {
-                    Current = _context.GetReference(archetype.GetEntityId(_row));
+                    Current = _context.GetReference(_archetype.Entities[_row]);
+                    _row++;
 
                     return true;
                 }
 
                 _archetypeIndex++;
-                _row = -1;
-            }
 
-            return false;
+                if (_archetypeIndex >= _archetypes.Count)
+                    return false;
+
+                _archetype = _archetypes[_archetypeIndex];
+                _row = 0;
+            }
         }
 
         object IEnumerator.Current => Current;

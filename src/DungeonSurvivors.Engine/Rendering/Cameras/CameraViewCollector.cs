@@ -9,9 +9,9 @@ namespace DungeonSurvivors.Engine.Rendering.Cameras;
 
 internal sealed class CameraViewCollector
 {
-    public void Collect(World world, RenderFrame frame, in WindowSize windowSize)
+    public void Collect(World world, RenderFrame frame, in WindowInfo windowInfo)
     {
-        var outputSize = new Vector2(windowSize.Width, windowSize.Height);
+        var outputSize = new Vector2(windowInfo.Width, windowInfo.Height);
 
         foreach (var cameraRef in world.Query()
                      .With<Transform2D>()

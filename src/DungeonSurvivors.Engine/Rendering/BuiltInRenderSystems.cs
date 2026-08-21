@@ -9,10 +9,10 @@ internal static class BuiltInRenderSystems
 {
     public static void AddTo(RenderPipelineBuilder builder)
     {
-        // builder
-        //     .Add(new CircleRenderSystem())
-        //     .Add(new LineRenderSystem())
-        //     .Add(new RectangleRenderSystem())
-        //     .Add(new SpriteRenderSystem());
+        builder
+            .Add(new CircleRenderSystem())
+            .Add(new LineRenderSystem())
+            .Add(new RectangleRenderSystem())
+            .Add(new SpriteRenderSystem());
     }
 }

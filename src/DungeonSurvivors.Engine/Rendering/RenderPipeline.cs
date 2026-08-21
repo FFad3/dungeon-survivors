@@ -22,7 +22,7 @@ internal sealed class RenderPipeline
 
     internal void Render(World world)
     {
-        var context = new RenderPipelineContext(world, _window.Size);
+        var context = new RenderPipelineContext(world, _window.Info);
 
         BuildViews(context);
         CollectRenderCommands(context);
@@ -32,17 +32,17 @@ internal sealed class RenderPipeline
 
     private void BuildViews(RenderPipelineContext context)
     {
-        _cameraViewCollector.Collect(context.World, context.Frame, context.OutputSize);
+        _cameraViewCollector.Collect(context.World, context.Frame, context.OutputInfo);
     }
 
     private void CollectRenderCommands(RenderPipelineContext context)
     {
-        foreach (var renderSystem in _renderSystems)
+        for (int i = 0; i < _renderSystems.Length; i++)
         {
-            renderSystem.Execute(context.World, context.Frame.Commands);
+            _renderSystems[i].Execute(context.World, context.Frame.Commands);
         }
     }
-    
+
     private static void PrepareFrame(RenderPipelineContext context)
     {
         context.Frame.Prepare();
@@ -50,23 +50,23 @@ internal sealed class RenderPipeline
 
     private void ExecuteFrame(RenderPipelineContext context)
     {
-        _executor.Execute(context.Frame, context.OutputSize);
+        _executor.Execute(context.Frame, context.OutputInfo);
     }
 
     private readonly struct RenderPipelineContext
     {
         internal RenderPipelineContext(
             World world,
-            in WindowSize outputSize)
+            in WindowInfo outputInfo)
         {
             World = world;
-            OutputSize = outputSize;
+            OutputInfo = outputInfo;
             Frame = new RenderFrame();
         }
 
         internal World World { get; }
 
-        internal WindowSize OutputSize { get; }
+        internal WindowInfo OutputInfo { get; }
 
         internal RenderFrame Frame { get; }
     }

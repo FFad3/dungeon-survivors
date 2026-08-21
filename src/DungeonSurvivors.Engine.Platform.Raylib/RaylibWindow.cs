@@ -19,8 +19,8 @@ public sealed class RaylibWindow : IWindow
             ConfigFlags.Msaa4xHint | ConfigFlags.HighDpiWindow);
         
         Raylib_cs.Raylib.InitWindow(
-            settings.Size.Width,
-            settings.Size.Height,
+            settings.Info.Width,
+            settings.Info.Height,
             settings.Title);
 
         if (!Raylib_cs.Raylib.IsWindowReady())
@@ -38,7 +38,7 @@ public sealed class RaylibWindow : IWindow
         Raylib_cs.Raylib.PollInputEvents();
     }
 
-    public WindowSize Size => new(
+    public WindowInfo Info => new(
         Raylib_cs.Raylib.GetScreenWidth(),
         Raylib_cs.Raylib.GetScreenHeight()
     );

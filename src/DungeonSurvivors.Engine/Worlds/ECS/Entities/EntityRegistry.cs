@@ -59,9 +59,32 @@ internal sealed class EntityRegistry
 
     public EntityLocation GetLocation(Entity entity)
     {
-        EnsureAlive(entity);
-        var entry = EntryFor(entity);
-        return entry.Location;
+        if (TryGetLocation(entity, out var location))
+            return location;
+
+        throw new InvalidOperationException($"{entity} is not alive.");
+    }
+
+    public bool TryGetLocation(Entity entity, out EntityLocation location)
+    {
+        var id = entity.Id.Value;
+
+        if ((uint)id >= (uint)_entries.Count)
+        {
+            location = default;
+            return false;
+        }
+
+        var entry = CollectionsMarshal.AsSpan(_entries)[id];
+
+        if (!entry.IsAlive || entry.Generation != entity.Generation)
+        {
+            location = default;
+            return false;
+        }
+
+        location = entry.Location;
+        return true;
     }
 
     public void SetLocation(EntityId entityId, EntityLocation location) => EntryFor(entityId).Location = location;

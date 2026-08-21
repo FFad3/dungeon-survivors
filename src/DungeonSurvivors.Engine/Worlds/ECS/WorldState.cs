@@ -18,7 +18,6 @@ internal sealed class WorldState
         
         _queryContext = new QueryContext(
             this,
-            _entities,
             _components,
             _archetypes);
     }
@@ -28,7 +27,7 @@ internal sealed class WorldState
         var archetype = _archetypes.Get(ComponentSignature.Empty);
         var entity = _entities.Create();
 
-        var row = archetype.Add(entity.Id);
+        var row = archetype.Add(entity);
         var location = EntityLocation.Create(archetype, row);
 
         _entities.SetLocation(entity.Id, location);
@@ -38,19 +37,16 @@ internal sealed class WorldState
 
     internal bool Has<T>(Entity entity) where T : struct
     {
-        if (!IsAlive(entity))
+        if (!_entities.TryGetLocation(entity, out var location))
             return false;
 
         var componentId = _components.GetId<T>();
-        var location = _entities.GetLocation(entity);
 
         return location.Archetype.Has(componentId);
     }
 
     internal ref T Get<T>(Entity entity) where T : struct
     {
-        EnsureAlive(entity);
-
         var componentId = _components.GetId<T>();
         var location = _entities.GetLocation(entity);
 
@@ -62,11 +58,10 @@ internal sealed class WorldState
 
     internal bool Contains<T>(Entity entity, in T component) where T : struct
     {
-        if (!IsAlive(entity))
+        if (!_entities.TryGetLocation(entity, out var location))
             return false;
 
         var componentId = _components.GetId<T>();
-        var location = _entities.GetLocation(entity);
 
         if (!location.Archetype.Has(componentId))
             return false;
@@ -78,7 +73,6 @@ internal sealed class WorldState
 
     internal void Set<T>(Entity entity, in T component) where T : struct
     {
-        EnsureAlive(entity);
         var componentId = _components.GetId<T>();
         var location = _entities.GetLocation(entity);
 
@@ -98,8 +92,6 @@ internal sealed class WorldState
 
     internal void Remove<T>(Entity entity) where T : struct
     {
-        EnsureAlive(entity);
-
         var componentId = _components.GetId<T>();
         var location = _entities.GetLocation(entity);
 
@@ -125,12 +117,6 @@ internal sealed class WorldState
         return true;
     }
 
-    private void EnsureAlive(Entity entity)
-    {
-        if (!IsAlive(entity))
-            throw new InvalidOperationException($"{entity} is not alive.");
-    }
-
     internal bool IsAlive(Entity entity) => _entities.IsAlive(entity);
 
     private EntityLocation Move(
@@ -139,7 +125,7 @@ internal sealed class WorldState
         ComponentSignature destinationSignature)
     {
         var destinationArchetype = _archetypes.Get(destinationSignature);
-        var destinationRow = destinationArchetype.Add(entity.Id);
+        var destinationRow = destinationArchetype.Add(entity);
 
         source.Archetype.CopyRowTo(source.Row, destinationArchetype, destinationRow);
         var movedEntity = source.Archetype.RemoveSwapBack(source.Row);
@@ -148,7 +134,7 @@ internal sealed class WorldState
         _entities.SetLocation(entity.Id, destination);
 
         if (movedEntity is not null)
-            _entities.SetLocation(movedEntity.Value, source);
+            _entities.SetLocation(movedEntity.Value.Id, source);
 
         return destination;
     }
@@ -159,7 +145,7 @@ internal sealed class WorldState
 
         if (movedEntityId is not null)
         {
-            _entities.SetLocation(movedEntityId.Value, location);
+            _entities.SetLocation(movedEntityId.Value.Id, location);
         }
     }
     

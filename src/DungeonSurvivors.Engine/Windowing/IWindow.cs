@@ -4,5 +4,5 @@ public interface IWindow : IDisposable
 {
     bool ShouldClose { get; }
     void ProcessEvents();
-    WindowSize Size { get; }
+    WindowInfo Info { get; }
 }

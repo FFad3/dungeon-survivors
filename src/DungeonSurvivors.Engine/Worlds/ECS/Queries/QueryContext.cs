@@ -7,18 +7,15 @@ namespace DungeonSurvivors.Engine.Worlds.ECS.Queries;
 internal sealed class QueryContext
 {
     private readonly WorldState _world;
-    private readonly EntityRegistry _entities;
     private readonly ComponentRegistry _components;
     private readonly ArchetypeRegistry _archetypes;
 
     public QueryContext(
         WorldState world,
-        EntityRegistry entities,
-        ComponentRegistry components, 
+        ComponentRegistry components,
         ArchetypeRegistry archetypes)
     {
         _world = world;
-        _entities = entities;
         _components = components;
         _archetypes = archetypes;
     }
@@ -30,6 +27,6 @@ internal sealed class QueryContext
         in QueryDescription description)
         => _archetypes.GetMatching(description);
 
-    public EntityRef GetReference(EntityId entityId)
-        => new(_world, _entities.Get(entityId));
+    public EntityRef GetReference(Entity entity)
+        => new(_world, entity);
 }

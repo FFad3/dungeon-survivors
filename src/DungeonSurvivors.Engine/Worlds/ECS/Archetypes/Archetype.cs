@@ -7,7 +7,7 @@ namespace DungeonSurvivors.Engine.Worlds.ECS.Archetypes;
 
 internal sealed class Archetype
 {
-    private readonly DenseArray<EntityId> _entities;
+    private readonly DenseArray<Entity> _entities;
     private readonly Dictionary<ComponentId, IComponentColumn> _columns;
 
     public Archetype(
@@ -17,16 +17,16 @@ internal sealed class Archetype
     {
         ComponentSignature = componentSignature;
         _columns = columns;
-        _entities = new DenseArray<EntityId>(initialCapacity);
+        _entities = new DenseArray<Entity>(initialCapacity);
     }
 
-    internal ReadOnlySpan<EntityId> Entities => _entities.AsSpan();
+    internal ReadOnlySpan<Entity> Entities => _entities.AsSpan();
     public ComponentSignature ComponentSignature { get; }
     public int Count => _entities.Count;
 
-    public int Add(EntityId entityId)
+    public int Add(Entity entity)
     {
-        var index = _entities.Add(entityId);
+        var index = _entities.Add(entity);
 
         foreach (var componentStorage in _columns.Values)
             componentStorage.Add();
@@ -34,13 +34,13 @@ internal sealed class Archetype
         return index;
     }
 
-    public EntityId? RemoveSwapBack(int index)
+    public Entity? RemoveSwapBack(int index)
     {
         if ((uint)index >= (uint)_entities.Count)
             throw new ArgumentOutOfRangeException(nameof(index));
 
         var lastIndex = _entities.Count - 1;
-        EntityId? moved = null;
+        Entity? moved = null;
 
         if (index != lastIndex)
             moved = _entities[lastIndex];
@@ -74,8 +74,6 @@ internal sealed class Archetype
 
         throw new KeyNotFoundException();
     }
-
-    internal EntityId GetEntityId(int row) => _entities[row];
 
     public bool Has(ComponentId componentId) => ComponentSignature.Contains(componentId);
 }

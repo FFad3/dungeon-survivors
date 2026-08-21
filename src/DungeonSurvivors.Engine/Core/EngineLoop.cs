@@ -128,7 +128,13 @@ internal sealed class EngineLoop : IEngineLoop
 
     private void RunStage(UpdateStage stage, float deltaTime)
     {
-        var context = new SystemUpdateContext(_world, _assets, _input.Current, deltaTime);
+        var context = new SystemUpdateContext(
+            _world,
+            _assets,
+            _input.Current,
+            deltaTime,
+            _window.Info
+        );
         _systems.Get(stage).Execute(in context);
     }
 }

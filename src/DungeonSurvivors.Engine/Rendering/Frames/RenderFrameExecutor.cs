@@ -14,13 +14,13 @@ internal readonly struct  RenderFrameExecutor
         _renderer = renderer;
     }
 
-    internal void Execute(RenderFrame frame, in WindowSize outputSize)
+    internal void Execute(RenderFrame frame, in WindowInfo outputInfo)
     {
         var outputViewport = new Viewport(
             X: 0,
             Y: 0,
-            Width: outputSize.Width,
-            Height: outputSize.Height);
+            Width: outputInfo.Width,
+            Height: outputInfo.Height);
 
         _renderer.BeginFrame();
         try

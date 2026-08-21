@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace DungeonSurvivors.Engine.Rendering.Commands;
 
+//TODO: Check allocation think about render stop like array with 0 stop for commands in layer 0 
 internal sealed class RenderQueue : IRenderQueue
 {
     private readonly Dictionary<Type, IRenderCommandBuffer> _commandBuffers = [];

@@ -1,10 +1,10 @@
 namespace DungeonSurvivors.Engine.Windowing;
 
-public readonly record struct WindowSize
+public readonly record struct WindowInfo
 {
     private const int MinSize = 0;
 
-    public WindowSize(int width, int height)
+    public WindowInfo(int width, int height)
     {
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(width, MinSize);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(height, MinSize);
@@ -14,6 +14,6 @@ public readonly record struct WindowSize
     }
 
     public int Width { get; }
-
     public int Height { get; }
+    public float AspectRatio => (float)Width / Height;
 }

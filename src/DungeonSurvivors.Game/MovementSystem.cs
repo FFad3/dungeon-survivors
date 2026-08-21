@@ -14,9 +14,9 @@ public sealed class MovementSystem : ISystem
         foreach (var entity in context.World.Query().With<Transform2D>().With<Velocity2D>())
         {
             ref var transform = ref entity.Get<Transform2D>();
-            
+
             ref readonly var velocity = ref entity.Get<Velocity2D>();
-            
+
             transform.Position += velocity.Value * context.DeltaTime;
         }
     }
@@ -29,40 +29,37 @@ public struct BallTag
 
 public sealed class BallSystem : ISystem
 {
-    private const float MaxRange = 200f;
     public void Update(in SystemUpdateContext context)
     {
-        var count = 0;
-        foreach (var entity in context.World.Query().With<BallTag>())
+        var halfWidth = context.WindowInfo.Width / 2;
+        var halfHeight = context.WindowInfo.Height / 2;
+        
+        foreach (var entity in context.World.Query().With<BallTag>().With<Transform2D>().With<Velocity2D>())
         {
             ref var transform = ref entity.Get<Transform2D>();
             ref var velocity = ref entity.Get<Velocity2D>();
 
-            if (transform.Position.X > MaxRange)
+            if (transform.Position.X > halfWidth)
             {
-                transform.Position.X = MaxRange;
+                transform.Position.X = halfWidth;
                 velocity.Value.X = -MathF.Abs(velocity.Value.X);
             }
-            else if (transform.Position.X < -MaxRange)
+            else if (transform.Position.X < -halfWidth)
             {
-                transform.Position.X = -MaxRange;
+                transform.Position.X = -halfWidth;
                 velocity.Value.X = MathF.Abs(velocity.Value.X);
             }
 
-            if (transform.Position.Y > MaxRange)
+            if (transform.Position.Y > halfHeight)
             {
-                transform.Position.Y = MaxRange;
+                transform.Position.Y = halfHeight;
                 velocity.Value.Y = -MathF.Abs(velocity.Value.Y);
             }
-            else if (transform.Position.Y < -MaxRange)
+            else if (transform.Position.Y < -halfHeight)
             {
-                transform.Position.Y = -MaxRange;
+                transform.Position.Y = -halfHeight;
                 velocity.Value.Y = MathF.Abs(velocity.Value.Y);
             }
-
-            count++;
         }
-
-        Console.WriteLine($"{count} balls");
     }
 }
