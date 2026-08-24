@@ -21,4 +21,13 @@ internal sealed class RenderFrame
         _views.Sort();
         Commands.Prepare();
     }
+
+    /// <summary>
+    /// Empties the frame for reuse, keeping the allocated buffers.
+    /// </summary>
+    internal void Reset()
+    {
+        _views.Clear();
+        Commands.Reset();
+    }
 }

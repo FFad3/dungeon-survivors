@@ -14,6 +14,10 @@ internal sealed class RenderPipeline
     private readonly IWindow _window;
     private readonly RenderFrameExecutor _executor;
 
+    // Reused across frames: rebuilding it would regrow every command buffer from
+    // zero, reallocating and copying megabytes each frame.
+    private readonly RenderFrame _frame = new();
+
     internal RenderPipeline(IWindow window, IRenderer renderer, IEnumerable<IRenderSystem> systems)
     {
         _window = window;
@@ -23,7 +27,9 @@ internal sealed class RenderPipeline
 
     internal void Render(World world)
     {
-        var context = new RenderPipelineContext(world, _window.Info);
+        _frame.Reset();
+
+        var context = new RenderPipelineContext(world, _window.Info, _frame);
 
         BuildViews(context);
         CollectRenderCommands(context);
@@ -70,11 +76,12 @@ internal sealed class RenderPipeline
     {
         internal RenderPipelineContext(
             World world,
-            in WindowInfo outputInfo)
+            in WindowInfo outputInfo,
+            RenderFrame frame)
         {
             World = world;
             OutputInfo = outputInfo;
-            Frame = new RenderFrame();
+            Frame = frame;
         }
 
         internal World World { get; }
