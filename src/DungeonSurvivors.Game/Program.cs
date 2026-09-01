@@ -1,6 +1,7 @@
 ﻿using System.Numerics;
 using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.Inputs.Snapshots;
+using DungeonSurvivors.Engine.Physics;
 using DungeonSurvivors.Engine.Platform.Raylib;
 using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
 using DungeonSurvivors.Engine.Rendering.Animation;
@@ -17,25 +18,43 @@ using DungeonSurvivors.Engine.Worlds.ECS.Entities;
 using DungeonSurvivors.Game;
 using Color = System.Drawing.Color;
 
-using var window = new RaylibWindow(new WindowSettings()
+using var window = new RaylibWindow(new WindowSettings
 {
-    Mode = WindowMode.Fullscreen
+    Title = "Dungeon Survivors — collision demo",
+    Info = new WindowInfo(1600, 900),
+    Mode = WindowMode.Windowed,
 });
 using var inputDevice = new RaylibInputDevice();
 using var assets = new RaylibTextureAssetManager();
 var renderer = new RaylibRenderer(assets);
 
+// One instance, two stages: FixedUpdate solves the contacts, the render pass
+// draws them.
+var collisions = new CollisionSystem();
+
 var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
 {
-    // Game logic (movement, which drives the animator) runs before the
-    // animation system advances, so Playing is up to date for this frame.
-    systems.Add(new MovementSystem(), UpdateStage.Update);
-    systems.Add(new SpawningSystem(), UpdateStage.Update);
-    systems.Add(new BallSystem(), UpdateStage.Update);
-    // systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
-    // systems.Add(new SpriteAnimationSystem(), UpdateStage.Update);
-});
+    systems.Add(new CollisionDemoSystem(), UpdateStage.Update);
 
+    // Physics runs on the fixed clock. The solver is tuned for one step size, so
+    // a frame spike must not be allowed to change how deep bodies interpenetrate.
+    // Order matters: advance, untangle, then put strays back inside the arena.
+    systems.Add(new RigidBodyIntegrationSystem(), UpdateStage.FixedUpdate, order: 0);
+    systems.Add(collisions, UpdateStage.FixedUpdate, order: 10);
+    systems.Add(new ArenaBoundsSystem(), UpdateStage.FixedUpdate, order: 20);
+
+    // Reads contacts off the event stream, knowing nothing about the solver.
+    systems.Add(new ContactReportSystem(), UpdateStage.LateUpdate);
+
+    // 200k rendering stress test — needs CollisionDemoSystem commented out first,
+    // and those entities must never get a CircleCollider.
+    // systems.Add(new SpawningSystem(), UpdateStage.Update);
+    // systems.Add(new MovementSystem(), UpdateStage.Update);
+    // systems.Add(new BallSystem(), UpdateStage.Update);
+}, rendering =>
+{
+    rendering.Add(new CollisionDebugRenderSystem(collisions));
+});
 host.Run();
 
 

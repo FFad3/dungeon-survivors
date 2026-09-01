@@ -1,11 +1,6 @@
-using System.Numerics;
+using DungeonSurvivors.Engine.Physics;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Transforms;
-
-public struct Velocity2D
-{
-    public Vector2 Value;
-}
 
 public sealed class MovementSystem : ISystem
 {

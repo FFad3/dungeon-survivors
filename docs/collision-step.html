@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomia kroku kolizji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+
+<style>
+  :root {
+    --ground:       #F4F6F4;
+    --surface:      #FFFFFF;
+    --sunk:         #E8EDE9;
+    --ink:          #131916;
+    --ink-soft:     #4C5652;
+    --ink-faint:    #7A857F;
+    --rule:         #D3DBD6;
+    --accent:       #1C7A4E;
+    --accent-soft:  #E1F0E7;
+    --alert:        #B23A2B;
+    --alert-soft:   #FAE8E4;
+
+    --step--1: 0.833rem;
+    --step-0:  1rem;
+    --step-1:  1.2rem;
+    --step-2:  1.5rem;
+    --step-3:  2rem;
+    --step-4:  2.75rem;
+
+    --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0D1210;
+      --surface:     #151C19;
+      --sunk:        #090D0C;
+      --ink:         #E3EAE6;
+      --ink-soft:    #A2ADA7;
+      --ink-faint:   #6E7A74;
+      --rule:        #253029;
+      --accent:      #5FD08A;
+      --accent-soft: #142A1F;
+      --alert:       #FF8570;
+      --alert-soft:  #2C1815;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #0D1210;
+    --surface:     #151C19;
+    --sunk:        #090D0C;
+    --ink:         #E3EAE6;
+    --ink-soft:    #A2ADA7;
+    --ink-faint:   #6E7A74;
+    --rule:        #253029;
+    --accent:      #5FD08A;
+    --accent-soft: #142A1F;
+    --alert:       #FF8570;
+    --alert-soft:  #2C1815;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--step-0);
+    line-height: 1.65;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns:
+      [full-start] minmax(1.25rem, 1fr)
+      [wide-start] minmax(0, 9rem)
+      [text-start] min(66ch, calc(100% - 2.5rem))
+      [text-end] minmax(0, 9rem)
+      [wide-end] minmax(1.25rem, 1fr)
+      [full-end];
+    row-gap: 0;
+    padding-block: clamp(2.5rem, 6vw, 5rem) 6rem;
+  }
+
+  .page > * { grid-column: text; }
+  .page > .wide { grid-column: wide; }
+
+  /* ---------- masthead ---------- */
+
+  .masthead { margin-bottom: 3.5rem; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 1rem;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: clamp(var(--step-3), 6vw, var(--step-4));
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 0 0 1.25rem;
+  }
+
+  .standfirst {
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* ---------- sections ---------- */
+
+  h2 {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: var(--step-2);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 3.5rem 0 0.35rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  h2 .index {
+    display: block;
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    margin-bottom: 0.5rem;
+  }
+
+  h3 {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: var(--step-0);
+    letter-spacing: 0.01em;
+    margin: 2.25rem 0 0.5rem;
+  }
+
+  p { margin: 0 0 1.1rem; text-wrap: pretty; }
+
+  a { color: var(--accent); text-underline-offset: 0.18em; }
+  a:focus-visible,
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  strong { font-weight: 600; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--sunk);
+    padding: 0.12em 0.36em;
+    border-radius: 3px;
+  }
+
+  ul, ol { margin: 0 0 1.1rem; padding-left: 1.35rem; }
+  li { margin-bottom: 0.4rem; }
+  li::marker { color: var(--ink-faint); }
+
+  /* ---------- code blocks ---------- */
+
+  pre {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    background: var(--sunk);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1rem 1.15rem;
+    margin: 0 0 1.35rem;
+    overflow-x: auto;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  /* ---------- figures ---------- */
+
+  figure {
+    margin: 2rem 0 2.25rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 1.5rem 1.5rem 1.15rem;
+    overflow-x: auto;
+  }
+
+  figure svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-width: 30rem;
+    color: var(--ink);
+  }
+
+  figcaption {
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin-top: 1.15rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--rule);
+    text-wrap: pretty;
+  }
+
+  /* ---------- tables ---------- */
+
+  .table-scroll { overflow-x: auto; margin: 0 0 1.5rem; }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: var(--step--1);
+    min-width: 26rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.55rem 0.9rem 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  thead th {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    border-bottom-color: var(--ink-faint);
+  }
+
+  td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; padding-right: 0; }
+  td.name { font-family: var(--mono); white-space: nowrap; }
+  td.win { color: var(--accent); font-weight: 600; }
+
+  /* ---------- callout ---------- */
+
+  .callout {
+    background: var(--alert-soft);
+    border-left: 3px solid var(--alert);
+    border-radius: 0 4px 4px 0;
+    padding: 1.1rem 1.25rem 0.35rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .callout .label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--alert);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .note {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    padding: 1.1rem 1.25rem 0.35rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .note .label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ---------- file map ---------- */
+
+  .files { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+  .files li {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) 1fr;
+    gap: 0.35rem 1.25rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--rule);
+    margin: 0;
+  }
+  .files code { background: none; padding: 0; color: var(--ink); font-weight: 500; }
+  .files span { color: var(--ink-soft); font-size: var(--step--1); }
+  @media (max-width: 34rem) {
+    .files li { grid-template-columns: 1fr; }
+  }
+
+  svg text { font-family: var(--mono); }
+
+  /* ---------- druk / PDF ---------- */
+  @media print {
+    :root {
+      --ground:      #FFFFFF;
+      --surface:     #FFFFFF;
+      --sunk:        #F2F5F3;
+      --ink:         #101512;
+      --ink-soft:    #3E4744;
+      --ink-faint:   #69746F;
+      --rule:        #C7D0CA;
+      --accent:      #145F3C;
+      --accent-soft: #E6F2EB;
+      --alert:       #8E2C1F;
+      --alert-soft:  #FBEAE6;
+    }
+
+    @page { margin: 16mm 14mm; }
+
+    body { background: #FFFFFF; font-size: 10.5pt; line-height: 1.55; }
+
+    .page { padding-block: 0; }
+
+    /* Diagramy dostaja pelna szerokosc lamu — w druku nie ma czego przewijac. */
+    .page > .wide { grid-column: full; }
+    figure { padding: 0.9rem 1rem 0.7rem; margin: 1.25rem 0 1.5rem; }
+    figcaption { margin-top: 0.8rem; padding-top: 0.65rem; }
+
+    /* Nic z tego nie ma sensu przecięte w połowie przez łamanie strony. */
+    figure, pre, table, .callout, .note, .files li { break-inside: avoid; }
+    figure svg { min-width: 0; }
+    figure { overflow: visible; }
+
+    h1, h2, h3 { break-after: avoid; break-inside: avoid; }
+    h2 { margin-top: 2rem; padding-top: 1rem; }
+
+    pre { white-space: pre-wrap; }
+
+    /* W druku podkreślenie linku jest szumem — URL i tak nie jest klikalny. */
+    a { text-decoration: none; }
+
+    .masthead { margin-bottom: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="masthead">
+    <p class="eyebrow">DungeonSurvivors · warstwa fizyki</p>
+    <h1>Anatomia kroku kolizji</h1>
+    <p class="standfirst">
+      Od pozycji w archetypie ECS, przez siatkę przestrzenną i solver impulsowy,
+      z powrotem do świata i do strumienia zdarzeń — co dokładnie dzieje się
+      w każdym kroku, i dlaczego akurat w tej kolejności.
+    </p>
+  </header>
+
+  <p>
+    Fizyka jest tu zbudowana wokół jednej decyzji: <strong>obecność komponentu określa
+    zachowanie</strong>. Nie ma enuma „statyczne / kinematyczne / dynamiczne", nie ma flag.
+    Byt z <code>CircleCollider</code> uczestniczy w kolizjach; ten sam byt z dodanym
+    <code>RigidBody2D</code> zaczyna się ruszać i przyjmować impulsy. Archetypowe ECS
+    rozdziela te dwa przypadki samo, bez ani jednego rozgałęzienia w pętli.
+  </p>
+
+  <h2><span class="index">01</span>Klatka</h2>
+
+  <p>
+    Pętla dzieli pracę na etapy o dwóch różnych kadencjach. <code>Input</code>,
+    <code>Update</code> i <code>LateUpdate</code> chodzą raz na klatkę, ze zmiennym
+    <code>dt</code>. <code>FixedUpdate</code> chodzi na akumulatorze: dostaje zawsze
+    dokładnie 1/60 s i może się w jednej klatce wykonać zero razy albo pięć.
+  </p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 920 300" role="img" aria-label="Oś czasu jednej klatki: Input, następnie zero do pięciu kroków FixedUpdate ze stałym krokiem, potem Update, LateUpdate, commit zdarzeń i render.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+
+      <text x="20" y="30" font-size="12" font-weight="600" fill="currentColor">JEDNA KLATKA</text>
+      <line x1="20" y1="42" x2="900" y2="42" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+
+      <!-- stage bar -->
+      <g font-size="12">
+        <rect x="20"  y="60" width="110" height="46" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>
+        <text x="75"  y="88" text-anchor="middle" fill="currentColor">Input</text>
+
+        <rect x="140" y="60" width="300" height="46" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="290" y="82" text-anchor="middle" fill="var(--accent)" font-weight="600">FixedUpdate</text>
+        <text x="290" y="98" text-anchor="middle" fill="var(--accent)" font-size="11">× 0–5</text>
+
+        <rect x="450" y="60" width="110" height="46" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>
+        <text x="505" y="88" text-anchor="middle" fill="currentColor">Update</text>
+
+        <rect x="570" y="60" width="120" height="46" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>
+        <text x="630" y="88" text-anchor="middle" fill="currentColor">LateUpdate</text>
+
+        <rect x="700" y="60" width="90" height="46" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>
+        <text x="745" y="83" text-anchor="middle" fill="currentColor" font-size="11">Commit</text>
+        <text x="745" y="97" text-anchor="middle" fill="currentColor" font-size="11">zdarzeń</text>
+
+        <rect x="800" y="60" width="100" height="46" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>
+        <text x="850" y="88" text-anchor="middle" fill="currentColor">Render</text>
+      </g>
+
+      <!-- cadence labels -->
+      <g font-size="11" fill="currentColor" opacity="0.65">
+        <text x="75"  y="128" text-anchor="middle">zmienne dt</text>
+        <text x="505" y="128" text-anchor="middle">zmienne dt</text>
+        <text x="630" y="128" text-anchor="middle">zmienne dt</text>
+      </g>
+      <text x="290" y="128" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="500">stałe dt = 1/60 s</text>
+
+      <!-- expansion connectors -->
+      <line x1="140" y1="140" x2="140" y2="176" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <line x1="440" y1="140" x2="440" y2="176" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+      <!-- physics row -->
+      <g font-size="12">
+        <rect x="140" y="176" width="300" height="52" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.5"/>
+
+        <rect x="152" y="188" width="84" height="28" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <text x="194" y="206" text-anchor="middle" fill="currentColor" font-size="11">integracja</text>
+
+        <rect x="248" y="188" width="84" height="28" fill="var(--accent)" stroke="var(--accent)"/>
+        <text x="290" y="206" text-anchor="middle" fill="var(--ground)" font-size="11" font-weight="600">kolizje</text>
+
+        <rect x="344" y="188" width="84" height="28" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <text x="386" y="206" text-anchor="middle" fill="currentColor" font-size="11">ściany</text>
+
+        <line x1="236" y1="202" x2="246" y2="202" stroke="currentColor" stroke-width="1.2" marker-end="url(#ar)"/>
+        <line x1="332" y1="202" x2="342" y2="202" stroke="currentColor" stroke-width="1.2" marker-end="url(#ar)"/>
+      </g>
+
+      <!-- accumulator note -->
+      <g font-size="11" fill="currentColor">
+        <line x1="700" y1="176" x2="700" y2="140" stroke="currentColor" stroke-width="1" opacity="0.4" stroke-dasharray="3 3"/>
+        <text x="712" y="196" fill="currentColor" opacity="0.75">zdarzenia wyemitowane w tej klatce</text>
+        <text x="712" y="212" fill="currentColor" opacity="0.75">są czytelne dopiero w następnej</text>
+      </g>
+
+      <!-- footer note -->
+      <text x="20" y="272" font-size="11" fill="currentColor" opacity="0.65">
+        Akumulator zbiera realny czas; przy 30 FPS wykonają się dwa kroki, przy 120 FPS co druga klatka nie wykona żadnego.
+      </text>
+      <text x="20" y="288" font-size="11" fill="currentColor" opacity="0.65">
+        Limit pięciu kroków chroni przed spiralą śmierci — poniżej 12 FPS symulacja zwalnia zamiast się zapętlać.
+      </text>
+    </svg>
+    <figcaption>
+      Fizyka siedzi w <code>FixedUpdate</code>, bo solver jest strojony pod jeden rozmiar
+      kroku. Przy zmiennym <code>dt</code> jedna zadyszka GC dałaby przesunięcie kilka razy
+      większe niż zwykle, a więc penetrację, na jaką stałe <code>Slop</code> i
+      <code>CorrectionRate</code> nie są dobrane.
+    </figcaption>
+  </figure>
+
+  <p>
+    Kolejność wewnątrz <code>FixedUpdate</code> nie jest przypadkowa: najpierw ciała się
+    przesuwają, potem solver rozplątuje to, co się nałożyło, a na końcu system ścian
+    wpycha z powrotem do areny wszystko, co solver zdążył wypchnąć na zewnątrz podczas
+    rozplątywania tłumu.
+  </p>
+
+  <h2><span class="index">02</span>Model danych</h2>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Komponent</th><th>Znaczy</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="name">CircleCollider</td><td>Bierze udział w wykrywaniu kolizji. Sam w sobie — ciało statyczne.</td></tr>
+        <tr><td class="name">RigidBody2D</td><td>Ciało dynamiczne: niesie prędkość, masę i sprężystość. Brak komponentu to nieskończona masa.</td></tr>
+        <tr><td class="name">CollisionFilter</td><td>Warstwy. Rozdziela „z czym się rozpycham" od „o czym raportuję".</td></tr>
+        <tr><td class="name">Sensor</td><td>Wykrywa i zgłasza, ale nigdy nie jest popychany ani nie popycha.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    Masa jest przechowywana odwrotnie — jako <code>InverseMass</code> — bo każdy wzór
+    w solverze przez nią dzieli. Ciało nieruchome to wtedy po prostu zero: żadnego
+    przypadku szczególnego, żadnego dzielenia przez zero, a podział korekcji
+    „ciężki ustępuje mniej" wychodzi sam z arytmetyki.
+  </p>
+
+  <pre><code>public struct RigidBody2D
+{
+    public Vector2 Velocity;
+    public float   InverseMass;    // 0 = nieruchome
+    public float   Restitution;    // 0 = brak odbicia, 1 = idealne
+    public float   LinearDamping;
+}</code></pre>
+
+  <div class="note">
+    <span class="label">Rozdzielenie, które ratuje wydajność</span>
+    <p>
+      <code>CollidesWith</code> i <code>Notifies</code> to osobne maski. Wrogowie mogą
+      rozpychać się nawzajem co krok, nie zalewając strumienia zdarzeń kontaktami
+      wróg–wróg, których nikt nie czyta. Przy tłumie to różnica między setką zdarzeń
+      na klatkę a dziesiątkami tysięcy.
+    </p>
+  </div>
+
+  <h2><span class="index">03</span>Krok kolizji</h2>
+
+  <p>
+    Krok nie pracuje bezpośrednio na ECS. Najpierw przepisuje ciała do płaskich tablic,
+    liczy na nich, i dopiero wynik odsyła z powrotem. Powód jest mierzalny: dostęp przez
+    <code>EntityRef</code> to dwa lookupy słownikowe na każdy odczyt komponentu, a solver
+    dotyka każdego ciała wielokrotnie w każdym kroku.
+  </p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 920 340" role="img" aria-label="Przepływ danych w kroku kolizji: z ECS do płaskich tablic, przez siatkę i solver, z powrotem do ECS oraz do strumienia zdarzeń.">
+      <defs>
+        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+        <marker id="ar2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/>
+        </marker>
+      </defs>
+
+      <!-- ECS -->
+      <rect x="20" y="70" width="150" height="120" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="95" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">ECS</text>
+      <text x="95" y="112" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6">kolumny archetypów</text>
+      <g font-size="10" fill="currentColor" opacity="0.8">
+        <text x="95" y="136" text-anchor="middle">Transform2D</text>
+        <text x="95" y="152" text-anchor="middle">CircleCollider</text>
+        <text x="95" y="168" text-anchor="middle">RigidBody2D</text>
+      </g>
+
+      <!-- gather arrow -->
+      <line x1="176" y1="112" x2="248" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/>
+      <text x="212" y="103" text-anchor="middle" font-size="10" fill="currentColor">Gather</text>
+      <text x="212" y="128" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6">1.08 ms</text>
+
+      <!-- arrays -->
+      <rect x="254" y="60" width="170" height="140" fill="var(--sunk)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="339" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">płaskie tablice</text>
+      <g font-size="10" fill="currentColor" opacity="0.85">
+        <text x="339" y="108" text-anchor="middle">_positions[]</text>
+        <text x="339" y="124" text-anchor="middle">_radii[]</text>
+      </g>
+      <line x1="272" y1="136" x2="406" y2="136" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+      <text x="339" y="154" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6">_bodies[] — masa,</text>
+      <text x="339" y="168" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6">warstwy, sprężystość</text>
+      <text x="339" y="188" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.5">czytane dopiero przy kontakcie</text>
+
+      <!-- broad arrow -->
+      <line x1="430" y1="112" x2="500" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/>
+      <text x="465" y="103" text-anchor="middle" font-size="10" fill="currentColor">Broad</text>
+      <text x="465" y="128" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6">0.13 ms</text>
+
+      <!-- grid -->
+      <rect x="506" y="70" width="128" height="120" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="570" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">siatka</text>
+      <text x="570" y="112" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6">sortowanie</text>
+      <text x="570" y="126" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6">zliczające</text>
+      <text x="570" y="152" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">pary kandydatów</text>
+
+      <!-- solve arrow -->
+      <line x1="640" y1="112" x2="706" y2="112" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar2a)"/>
+      <text x="673" y="103" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">Solve</text>
+      <text x="673" y="128" text-anchor="middle" font-size="10" fill="var(--accent)">2.30 ms</text>
+
+      <!-- solver -->
+      <rect x="712" y="70" width="188" height="120" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="806" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent)">solver</text>
+      <text x="806" y="118" text-anchor="middle" font-size="10" fill="var(--accent)">Detect → impulsy</text>
+      <text x="806" y="136" text-anchor="middle" font-size="10" fill="var(--accent)">Relax × 4 → pozycje</text>
+      <text x="806" y="164" text-anchor="middle" font-size="10" fill="var(--accent)" opacity="0.75">mutuje _positions[]</text>
+
+      <!-- scatter return -->
+      <path d="M 806 196 L 806 244 L 95 244 L 95 196" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/>
+      <text x="450" y="236" text-anchor="middle" font-size="10" fill="currentColor">Scatter — pozycje i prędkości wracają do ECS · 0.24 ms</text>
+
+      <!-- publish -->
+      <path d="M 862 196 L 862 288 L 190 288" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ar2)"/>
+      <rect x="20" y="270" width="164" height="36" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+      <text x="102" y="293" text-anchor="middle" font-size="11" fill="currentColor">World.Events</text>
+      <text x="530" y="280" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7">Publish — ContactEvent · 0.002 ms</text>
+
+      <text x="20" y="40" font-size="12" font-weight="600" fill="currentColor">PIĘĆ FAZ JEDNEGO KROKU</text>
+      <line x1="20" y1="50" x2="900" y2="50" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+    </svg>
+    <figcaption>
+      Czasy zmierzone przy 10 000 ciał, Release. Pozycja i promień leżą w osobnych
+      tablicach od reszty danych ciała, bo tylko one są czytane przy każdym teście pary —
+      przypadek typowy, czyli „nie ma kolizji", dotyka wtedy mniej pamięci.
+    </figcaption>
+  </figure>
+
+  <h2><span class="index">04</span>Broad phase</h2>
+
+  <p>
+    Siatka istnieje po to, żeby nie sprawdzać każdego z każdym. Ciała trafiają do komórek
+    sortowaniem zliczającym: jeden przebieg liczy, drugi robi sumy prefiksowe, trzeci
+    rozrzuca indeksy. Żadnego hashowania, żadnej alokacji na komórkę — każda komórka to
+    spójny wycinek jednej wspólnej tablicy.
+  </p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 920 380" role="img" aria-label="Siatka o komórce równej dwóm największym promieniom. Komórka sprawdza siebie oraz cztery sąsiednie komórki w kierunkach wschód, południowy zachód, południe i południowy wschód, dzięki czemu każda para jest testowana dokładnie raz.">
+      <defs>
+        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/>
+        </marker>
+      </defs>
+
+      <text x="20" y="30" font-size="12" font-weight="600" fill="currentColor">SĄSIEDZTWA „DO PRZODU"</text>
+      <line x1="20" y1="42" x2="440" y2="42" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+
+      <!-- grid 4x3, cell 90 -->
+      <g stroke="currentColor" stroke-width="1" opacity="0.3" fill="none">
+        <rect x="60"  y="70" width="90" height="90"/>
+        <rect x="150" y="70" width="90" height="90"/>
+        <rect x="240" y="70" width="90" height="90"/>
+        <rect x="60"  y="160" width="90" height="90"/>
+        <rect x="150" y="160" width="90" height="90"/>
+        <rect x="240" y="160" width="90" height="90"/>
+        <rect x="60"  y="250" width="90" height="90"/>
+        <rect x="150" y="250" width="90" height="90"/>
+        <rect x="240" y="250" width="90" height="90"/>
+      </g>
+
+      <!-- current cell -->
+      <rect x="150" y="160" width="90" height="90" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="195" y="200" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)">ta</text>
+      <text x="195" y="216" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)">komórka</text>
+
+      <!-- forward neighbours -->
+      <g fill="var(--accent)" opacity="0.16">
+        <rect x="240" y="160" width="90" height="90"/>
+        <rect x="60"  y="250" width="90" height="90"/>
+        <rect x="150" y="250" width="90" height="90"/>
+        <rect x="240" y="250" width="90" height="90"/>
+      </g>
+
+      <g stroke="var(--accent)" stroke-width="1.6" marker-end="url(#ar3)">
+        <line x1="232" y1="205" x2="272" y2="205"/>
+        <line x1="168" y1="242" x2="128" y2="282"/>
+        <line x1="195" y1="242" x2="195" y2="282"/>
+        <line x1="222" y1="242" x2="262" y2="282"/>
+      </g>
+
+      <g font-size="10" fill="var(--accent)" font-weight="500">
+        <text x="285" y="200" >E</text>
+        <text x="100" y="300">SW</text>
+        <text x="200" y="300">S</text>
+        <text x="272" y="300">SE</text>
+      </g>
+
+      <!-- crossed-out backward -->
+      <g stroke="currentColor" stroke-width="1.4" opacity="0.35" stroke-dasharray="4 3">
+        <line x1="158" y1="205" x2="118" y2="205"/>
+        <line x1="195" y1="152" x2="195" y2="112"/>
+      </g>
+      <text x="80" y="200" font-size="10" fill="currentColor" opacity="0.5">W</text>
+      <text x="192" y="106" font-size="10" fill="currentColor" opacity="0.5">N</text>
+
+      <text x="20" y="368" font-size="11" fill="currentColor" opacity="0.65">
+        Kierunki wstecz są pominięte: obsłuży je tamta komórka, gdy przyjdzie jej kolej.
+      </text>
+
+      <!-- right panel: cell size -->
+      <text x="500" y="30" font-size="12" font-weight="600" fill="currentColor">DLACZEGO KOMÓRKA = 2 × R</text>
+      <line x1="500" y1="42" x2="900" y2="42" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+
+      <g stroke="currentColor" stroke-width="1" opacity="0.3" fill="none">
+        <rect x="520" y="110" width="120" height="120"/>
+        <rect x="640" y="110" width="120" height="120"/>
+        <rect x="760" y="110" width="120" height="120"/>
+      </g>
+
+      <circle cx="618" cy="170" r="46" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <circle cx="662" cy="170" r="46" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <circle cx="618" cy="170" r="2.5" fill="var(--accent)"/>
+      <circle cx="662" cy="170" r="2.5" fill="var(--accent)"/>
+
+      <line x1="520" y1="258" x2="640" y2="258" stroke="currentColor" stroke-width="1.2"/>
+      <line x1="520" y1="252" x2="520" y2="264" stroke="currentColor" stroke-width="1.2"/>
+      <line x1="640" y1="252" x2="640" y2="264" stroke="currentColor" stroke-width="1.2"/>
+      <text x="580" y="278" text-anchor="middle" font-size="10" fill="currentColor">2 × największy promień</text>
+
+      <text x="500" y="320" font-size="11" fill="currentColor" opacity="0.75">Dwa stykające się koła nie zmieszczą się dalej niż</text>
+      <text x="500" y="336" font-size="11" fill="currentColor" opacity="0.75">o jedną komórkę, więc sąsiedzi wystarczą — to jest</text>
+      <text x="500" y="352" font-size="11" fill="currentColor" opacity="0.75">gwarancja, a nie duże prawdopodobieństwo.</text>
+    </svg>
+    <figcaption>
+      Cztery kierunki zamiast ośmiu to nie oszczędność, tylko poprawność: każda para
+      sąsiadujących komórek jest odwiedzana dokładnie raz, więc nic nie trzeba potem
+      deduplikować. Cena tego rozwiązania: jedno przewymiarowane ciało zgrubia komórki
+      dla wszystkich.
+    </figcaption>
+  </figure>
+
+  <h2><span class="index">05</span>Solver</h2>
+
+  <p>
+    Solver dzieli się na dwie różne rzeczy, i to rozdzielenie jest ważniejsze,
+    niż wygląda. <strong>Detect</strong> czyta świat dokładnie takim, jaki przyszedł:
+    zapisuje kontakty i wylicza impulsy, nie ruszając ani jednej pozycji.
+    <strong>Relax</strong> dopiero potem, w czterech przebiegach, usuwa penetrację.
+  </p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 920 290" role="img" aria-label="Solver: jeden przebieg Detect czytający nietknięte pozycje, po nim cztery przebiegi Relax korygujące pozycje, z wczesnym wyjściem gdy nic się nie ruszyło.">
+      <defs>
+        <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+
+      <text x="20" y="30" font-size="12" font-weight="600" fill="currentColor">PRZEBIEGI SOLVERA</text>
+      <line x1="20" y1="42" x2="900" y2="42" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+
+      <!-- detect -->
+      <rect x="20" y="80" width="180" height="70" fill="var(--alert-soft)" stroke="var(--alert)" stroke-width="2"/>
+      <text x="110" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="var(--alert)">Detect</text>
+      <text x="110" y="126" text-anchor="middle" font-size="10" fill="var(--alert)">czyta nietknięte pozycje</text>
+      <text x="110" y="140" text-anchor="middle" font-size="10" fill="var(--alert)">kontakty + impulsy</text>
+
+      <line x1="206" y1="115" x2="248" y2="115" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar4)"/>
+
+      <!-- relax passes -->
+      <g>
+        <rect x="254" y="80" width="140" height="70" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="324" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent)">Relax 1</text>
+        <text x="324" y="130" text-anchor="middle" font-size="10" fill="var(--accent)">koryguje pozycje</text>
+
+        <rect x="404" y="80" width="140" height="70" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="474" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent)">Relax 2</text>
+        <text x="474" y="130" text-anchor="middle" font-size="10" fill="var(--accent)">czyta wynik Relax 1</text>
+
+        <rect x="554" y="80" width="140" height="70" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="624" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent)">Relax 3</text>
+
+        <rect x="704" y="80" width="140" height="70" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="774" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent)">Relax 4</text>
+      </g>
+
+      <g stroke="currentColor" stroke-width="1.5" marker-end="url(#ar4)">
+        <line x1="400" y1="115" x2="398" y2="115"/>
+        <line x1="550" y1="115" x2="548" y2="115"/>
+        <line x1="700" y1="115" x2="698" y2="115"/>
+      </g>
+
+      <!-- early exit -->
+      <g>
+        <path d="M 324 156 L 324 196 L 880 196" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar4)"/>
+        <text x="600" y="188" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">wczesne wyjście: jeśli przebieg nic nie ruszył, kolejne też nie ruszą</text>
+      </g>
+
+      <!-- notes -->
+      <text x="20" y="238" font-size="11" fill="currentColor" opacity="0.75">
+        Relaksacja jest celowo Gaussa–Seidela: każdy przebieg czyta pozycje, które wyprodukował poprzedni. Dlatego zbiega
+      </text>
+      <text x="20" y="254" font-size="11" fill="currentColor" opacity="0.75">
+        w kilku iteracjach zamiast w kilkudziesięciu — ale też dlatego wykrywanie musiało zostać z tego wyjęte.
+      </text>
+      <text x="20" y="276" font-size="11" fill="currentColor" opacity="0.75">
+        Po czterech przebiegach zostaje ułamek nakładki. To nie jest błąd — dokładne rozwiązanie kosztuje więcej, niż jest warte.
+      </text>
+    </svg>
+    <figcaption>
+      Rozdzielenie kosztuje jeden przebieg więcej i daje dwie rzeczy: deterministyczny
+      zbiór zdarzeń oraz impulsy policzone ze stanu sprzed jakiejkolwiek korekcji.
+    </figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="label">Błąd, którego nie widać na ekranie</span>
+    <p>
+      Zanim te fazy zostały rozdzielone, pierwszy przebieg wykrywał i korygował
+      jednocześnie. Skutek: korekta wcześniejszej pary wpychała w siebie parę, która na
+      starcie kroku wcale nie nachodziła — i ta również trafiała do raportu. Zbiór zdarzeń
+      zależał od kolejności odwiedzania par.
+    </p>
+    <p>
+      Wizualnie wszystko wyglądało poprawnie. Wykrył to dopiero test porównujący wynik
+      siatki z wyszukiwaniem wyczerpującym na 300 losowych ciałach: <strong>342 kontakty
+      zamiast 334</strong>.
+    </p>
+  </div>
+
+  <h3>Impuls</h3>
+
+  <p>
+    Prędkość koryguje jeden impuls wzdłuż normalnej, ważony masą odwrotną. Warunek
+    <code>approach &gt;= 0</code> jest krytyczny — bez niego para, która już się rozjeżdża,
+    dostawałaby kolejnego kopniaka i układ dokładałby sobie energii aż do eksplozji.
+  </p>
+
+  <pre><code>var approach = Vector2.Dot(b.Velocity - a.Velocity, normal);
+if (approach >= 0f) return;          // już się oddalają
+
+var restitution = MathF.Min(a.Restitution, b.Restitution);
+var impulse = normal * (-(1f + restitution) * approach / totalInverseMass);
+
+a.Velocity -= impulse * a.InverseMass;
+b.Velocity += impulse * b.InverseMass;</code></pre>
+
+  <h3>Korekcja pozycji</h3>
+
+  <p>
+    Penetracja płytsza niż <code>Slop</code> (0.01) jest zostawiana w spokoju — bez tej
+    tolerancji ciała leżące na sobie byłyby rozpychane i ściągane w każdym kroku i
+    widocznie by brzęczały. Z reszty usuwane jest 80%, nie 100%: usunięcie całej nakładki
+    naraz zamienia głęboki kontakt w katapultę.
+  </p>
+
+  <h2><span class="index">06</span>Zdarzenia</h2>
+
+  <p>
+    Kontakty trafiają do <code>World.Events</code> jako <code>ContactEvent</code>, niosąc
+    nie tylko tożsamości bytów, ale też normalną i głębokość — dzięki temu system
+    reagujący na trafienie policzy odrzut bez liczenia geometrii drugi raz.
+  </p>
+
+  <p>
+    Bufory są podwójne i zamieniane raz na klatkę, po <code>LateUpdate</code>. Producent
+    nigdy nie widzi własnych zapisów, więc kolejność zdarzeń nie zależy od tego, w którym
+    miejscu harmonogramu siedzi czytelnik. Ceną jest jedna klatka opóźnienia — i to
+    właśnie ona kupuje tę niezależność.
+  </p>
+
+  <h2><span class="index">07</span>Liczby</h2>
+
+  <p>
+    Wszystko poniżej zmierzone w Release, okno 1600×900. W Debug ta sama pętla wygląda
+    około piętnaście razy gorzej, bo test pary to malutka metoda statyczna wołana miliony
+    razy — a JIT wkleja ją w miejsce wywołania dopiero w Release.
+  </p>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Faza</th>
+          <th class="num">5 000 ciał</th>
+          <th class="num">10 000 ciał</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="name">Collision.Gather</td><td class="num">0.69 ms</td><td class="num">1.08 ms</td></tr>
+        <tr><td class="name">Collision.Broad</td><td class="num">0.07 ms</td><td class="num">0.13 ms</td></tr>
+        <tr><td class="name">Collision.Solve</td><td class="num">1.24 ms</td><td class="num">2.30 ms</td></tr>
+        <tr><td class="name">Collision.Scatter</td><td class="num">0.12 ms</td><td class="num">0.24 ms</td></tr>
+        <tr><td class="name">Collision.Publish</td><td class="num">0.002 ms</td><td class="num">0.002 ms</td></tr>
+        <tr><td class="name"><strong>CollisionSystem</strong></td><td class="num win">2.12 ms</td><td class="num win">3.76 ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    Podwojenie liczby ciał podwoiło koszt, a nie uczwórniło. <strong>To jest cała
+    wartość siatki</strong> — i widać ją najlepiej w porównaniu z wersją bez niej, gdzie
+    ten sam solver przy 5 000 ciał liczył <code>86.71 ms</code> zamiast <code>1.24 ms</code>.
+    Nie dlatego, że test pary był wolny: wychodziło 1.73 ns na parę, czyli praktycznie
+    sufit dla kodu skalarnego. Po prostu par było dwanaście i pół miliona.
+  </p>
+
+  <div class="note">
+    <span class="label">Gdzie jest teraz wąskie gardło</span>
+    <p>
+      Nie w fizyce. Przy 10 000 ciał overlay debugowy rysuje dziesięć tysięcy obrysów kół
+      pojedynczymi wywołaniami Raylib i zjada ~25 ms na klatkę, wobec 3.76 ms fizyki.
+      Overlay to narzędzie diagnostyczne, nie strategia renderowania — prawdziwa gra
+      rysowałaby te byty zbatchowaną ścieżką prostokątów.
+    </p>
+  </div>
+
+  <p>
+    Druga rzecz, którą pokazały pomiary: o zbieżność solvera decyduje <strong>gęstość, nie
+    liczba ciał</strong>. Przy 10 000 kół o promieniach 3–9 pokrycie okna sięgało 78%, powyżej
+    granicy losowego upakowania dysków. Ciała nie miały się gdzie rozejść, solver nie
+    zbiegał nigdy, a liczba kontaktów skoczyła z 26 do 61 tysięcy na klatkę. Zmniejszenie
+    promieni do 2–5 sprowadziło ją do 158.
+  </p>
+
+  <h2><span class="index">08</span>Czego jeszcze nie ma</h2>
+
+  <ul>
+    <li>
+      <strong>Interpolacji renderu.</strong> Fizyka chodzi 60 Hz, render ze zmienną
+      kadencją. Na ekranie 60-hercowym niewidoczne; na 144 Hz pojawi się judder.
+      Lekarstwo — <code>PreviousPosition</code> i interpolacja — wymaga przekazania alfy
+      do systemów renderujących, czyli zmiany <code>IRenderSystem</code>.
+    </li>
+    <li>
+      <strong>Odroczonych zmian strukturalnych.</strong> Póki gameplay tylko czyta
+      kontakty, jest bezpiecznie. Pierwsze <code>Destroy</code> w reakcji na kontakt
+      rozjedzie iterację.
+    </li>
+    <li>
+      <strong>Kształtów innych niż koło.</strong> AABB i kolizja wprost z
+      <code>TileMap</code> to naturalny następny krok — mapa kafli nie potrzebuje
+      bytów-ścian, wystarczy odpytać ją bezpośrednio.
+    </li>
+    <li>
+      <strong>Rotacji.</strong> <code>Transform2D</code> nadal ma samą pozycję. Dodanie
+      obrotu dotknęłoby renderera, kamery i animacji naraz — warto poczekać, aż gra
+      faktycznie tego zażąda.
+    </li>
+  </ul>
+
+  <h2><span class="index">09</span>Gdzie co leży</h2>
+
+  <ul class="files">
+    <li><code>Collision2D.cs</code><span>Test koło–koło. Czysta funkcja, zero ECS.</span></li>
+    <li><code>Contact2D.cs</code><span>Normalna i głębokość, bez tożsamości.</span></li>
+    <li><code>BroadPhaseGrid.cs</code><span>Siatka na sortowaniu zliczającym.</span></li>
+    <li><code>CollisionSystem.cs</code><span>Pięć faz kroku: Gather, Broad, Solve, Scatter, Publish.</span></li>
+    <li><code>RigidBodyIntegrationSystem.cs</code><span>Semi-implicit Euler i tłumienie wykładnicze.</span></li>
+    <li><code>CollisionDebugRenderSystem.cs</code><span>Obrysy colliderów i strzałki normalnych.</span></li>
+    <li><code>CircleCollider.cs</code><span>Kształt.</span></li>
+    <li><code>RigidBody2D.cs</code><span>Dynamika: prędkość, masa odwrotna, sprężystość.</span></li>
+    <li><code>CollisionFilter.cs</code><span>Warstwy i tag <code>Sensor</code>.</span></li>
+    <li><code>ContactEvent.cs</code><span>To, co dostaje gameplay.</span></li>
+  </ul>
+
+  <p>
+    Wszystko w <code>src/DungeonSurvivors.Engine/Physics/</code>. Zestaw testów —
+    dwadzieścia, w tym ten porównujący siatkę z wyszukiwaniem wyczerpującym — w
+    <code>tests/DungeonSurvivors.Engine.Tests/</code>.
+  </p>
+
+</div>
+
+</body>
+</html>

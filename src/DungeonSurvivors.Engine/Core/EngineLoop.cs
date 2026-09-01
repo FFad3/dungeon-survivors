@@ -84,7 +84,10 @@ internal sealed class EngineLoop : IEngineLoop
                 c++;
                 
                 if (c % 100 == 0)
+                {
                     Profiler.Print();
+                    Profiler.Reset();
+                }
             }
         }
         finally
@@ -126,6 +129,11 @@ internal sealed class EngineLoop : IEngineLoop
         // Update / LateUpdate — variable cadence, once per frame.
         RunStage(UpdateStage.Update, deltaTime);
         RunStage(UpdateStage.LateUpdate, deltaTime);
+
+        // One swap per frame: everything emitted during this frame becomes readable
+        // in the next one. Producers never see their own writes, which is what keeps
+        // event order independent of system order.
+        _world.CommitEvents();
 
         // Rendering is driven by the pipeline, not a system stage.
 

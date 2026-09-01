@@ -100,6 +100,9 @@ public sealed class RaylibRenderer : IRenderer
     public void DrawCircle(in Circle2D circle, in Color color)
         => Raylib_cs.Raylib.DrawCircleV(circle.Center, circle.Radius, ToNativeColor(color));
 
+    public void DrawCircleLines(in Circle2D circle, in Color color)
+        => Raylib_cs.Raylib.DrawCircleLinesV(circle.Center, circle.Radius, ToNativeColor(color));
+
     public void DrawLine(in Line2D line, float thickness, in Color color)
         => Raylib_cs.Raylib.DrawLineEx(line.Start, line.End, thickness, ToNativeColor(color));
 

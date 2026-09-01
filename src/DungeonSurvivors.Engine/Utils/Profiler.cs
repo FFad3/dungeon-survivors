@@ -37,6 +37,20 @@ public static class Profiler
         Console.WriteLine(new string('-', 65));
     }
 
+    /// <summary>
+    /// Drops the accumulated history so the next print covers only the window
+    /// since this call. Without it a one-off spike — a spawn burst, a warm-up —
+    /// keeps dragging the averages long after it is over.
+    /// </summary>
+    public static void Reset()
+    {
+        foreach (var entry in _entries.Values)
+        {
+            entry.TotalTicks = 0;
+            entry.Samples = 0;
+        }
+    }
+
     private static void Add(string name, long ticks)
     {
         if (!_entries.TryGetValue(name, out var entry))

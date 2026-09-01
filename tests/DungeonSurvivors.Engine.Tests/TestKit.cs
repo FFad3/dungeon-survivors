@@ -69,4 +69,17 @@ internal static class Check
 
         throw new Exception($"Expected {typeof(TException).Name}, nothing thrown. {message}");
     }
+
+    /// <summary>
+    /// Float comparison with a tolerance. Exact equality is meaningless once a
+    /// square root or a division has been involved.
+    /// </summary>
+    public static void Approximately(float expected, float actual, float tolerance = 1e-4f, string message = "")
+    {
+        if (float.IsNaN(actual))
+            throw new Exception($"Expected '{expected}', got NaN. {message}");
+
+        if (MathF.Abs(expected - actual) > tolerance)
+            throw new Exception($"Expected '{expected}' +/- {tolerance}, got '{actual}'. {message}");
+    }
 }
