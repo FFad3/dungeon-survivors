@@ -8,10 +8,11 @@ public readonly record struct DrawSpriteCommand(
     TextureHandle Texture,
     Rectangle2D Source,
     Rectangle2D Destination,
-    Color Tint) : IRenderCommand
+    Color Tint,
+    bool FlipX = false) : IRenderCommand
 {
     public void Execute(IRenderer renderer)
     {
-        renderer.DrawSprite(Texture, Source, Destination, Tint);
+        renderer.DrawSprite(Texture, Source, Destination, Tint, FlipX);
     }
 }

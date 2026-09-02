@@ -154,5 +154,9 @@ internal sealed class EngineLoop : IEngineLoop
             _window.Info
         );
         _systems.Get(stage).Execute(in context);
+
+        // Structural changes recorded during the stage are applied here, between
+        // stages, where nothing is iterating a query.
+        _world.PlaybackCommands();
     }
 }

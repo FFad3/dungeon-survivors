@@ -22,7 +22,8 @@ internal sealed class SpriteRenderSystem : IRenderSystem
                     spriteRenderer.Sprite.Texture,
                     spriteRenderer.Sprite.Source,
                     destination,
-                    spriteRenderer.Tint),
+                    spriteRenderer.Tint,
+                    spriteRenderer.FlipX),
                 spriteRenderer.Layer);
         }
     }

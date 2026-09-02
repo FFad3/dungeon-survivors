@@ -1,0 +1,386 @@
+{
+  "texture": "zombie.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "regions": [
+    {
+      "name": "rotation_south",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "rotation_south-east",
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "rotation_east",
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "rotation_north-east",
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "rotation_north",
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "rotation_north-west",
+      "x": 320,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "rotation_west",
+      "x": 384,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "rotation_south-west",
+      "x": 0,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Attack_south_0",
+      "x": 64,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Attack_south_1",
+      "x": 128,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Attack_south_2",
+      "x": 192,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south_0",
+      "x": 256,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south_1",
+      "x": 320,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south_2",
+      "x": 384,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south_3",
+      "x": 0,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south_4",
+      "x": 64,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south_5",
+      "x": 128,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south_6",
+      "x": 192,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south_7",
+      "x": 256,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south-east_0",
+      "x": 320,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south-east_1",
+      "x": 384,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south-east_2",
+      "x": 0,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south-east_3",
+      "x": 64,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south-east_4",
+      "x": 128,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south-east_5",
+      "x": 192,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south-east_6",
+      "x": 256,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_south-east_7",
+      "x": 320,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_east_0",
+      "x": 384,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_east_1",
+      "x": 0,
+      "y": 256,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_east_2",
+      "x": 64,
+      "y": 256,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_east_3",
+      "x": 128,
+      "y": 256,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_east_4",
+      "x": 192,
+      "y": 256,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_east_5",
+      "x": 256,
+      "y": 256,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_east_6",
+      "x": 320,
+      "y": 256,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "Run_east_7",
+      "x": 384,
+      "y": 256,
+      "w": 64,
+      "h": 64
+    }
+  ],
+  "animations": [
+    {
+      "name": "Attack_south",
+      "loop": false,
+      "frames": [
+        {
+          "region": "Attack_south_0",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_1",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_2",
+          "duration": 0.083333336
+        }
+      ]
+    },
+    {
+      "name": "Run_south",
+      "loop": true,
+      "frames": [
+        {
+          "region": "Run_south_0",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_1",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_2",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_3",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_4",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_5",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_6",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_7",
+          "duration": 0.083333336
+        }
+      ]
+    },
+    {
+      "name": "Run_south-east",
+      "loop": true,
+      "frames": [
+        {
+          "region": "Run_south-east_0",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_1",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_2",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_3",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_4",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_5",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_6",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_7",
+          "duration": 0.083333336
+        }
+      ]
+    },
+    {
+      "name": "Run_east",
+      "loop": true,
+      "frames": [
+        {
+          "region": "Run_east_0",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_1",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_2",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_3",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_4",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_5",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_6",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_7",
+          "duration": 0.083333336
+        }
+      ]
+    }
+  ]
+}

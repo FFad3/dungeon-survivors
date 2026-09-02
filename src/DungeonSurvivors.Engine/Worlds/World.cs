@@ -1,5 +1,6 @@
 using DungeonSurvivors.Engine.Events;
 using DungeonSurvivors.Engine.Worlds.ECS;
+using DungeonSurvivors.Engine.Worlds.ECS.Commands;
 using DungeonSurvivors.Engine.Worlds.ECS.Entities;
 using DungeonSurvivors.Engine.Worlds.ECS.Queries;
 
@@ -9,6 +10,7 @@ public sealed class World
 {
     private readonly WorldState _worldState = new();
     private readonly EventStore _events = new();
+    private readonly EntityCommandBuffer _commands = new();
 
     public Query Query() => _worldState.CreateQuery();
     public EntityRef CreateEntity() => new(_worldState, _worldState.Create());
@@ -21,6 +23,16 @@ public sealed class World
     /// </summary>
     public IEventStore Events => _events;
 
+    /// <summary>
+    /// Structural changes recorded during a stage and applied between stages.
+    /// Creating or destroying an entity from inside a query would reshuffle the
+    /// tables that query is walking; this is how systems ask for it safely.
+    /// </summary>
+    public EntityCommandBuffer Commands => _commands;
+
     /// <summary>Swaps the event buffers. Driven by the loop, once per frame.</summary>
     internal void CommitEvents() => _events.Commit();
+
+    /// <summary>Applies buffered structural changes. Driven by the loop, after each stage.</summary>
+    internal void PlaybackCommands() => _commands.Playback(this);
 }

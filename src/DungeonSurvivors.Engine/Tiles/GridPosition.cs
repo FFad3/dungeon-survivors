@@ -1,6 +1,4 @@
-using DungeonSurvivors.Game.Tiles;
-
-namespace DungeonSurvivors.Engine.Worlds.Tiles;
+namespace DungeonSurvivors.Engine.Tiles;
 
 /// <summary>
 /// Pozycja w dyskretnej przestrzeni kafli.
@@ -8,7 +6,7 @@ namespace DungeonSurvivors.Engine.Worlds.Tiles;
 /// <remarks>
 /// Struktura jest czystą współrzędną — nie zna rozmiaru kafla
 /// ani przestrzeni świata. Tłumaczeniem między przestrzenią kafli
-/// a przestrzenią świata zajmuje się <see cref="TileMap{TTile}"/>.
+/// a przestrzenią świata zajmuje się <see cref="TileMap"/>.
 /// </remarks>
 public readonly record struct GridPosition(int X, int Y)
 {

@@ -17,6 +17,11 @@ namespace DungeonSurvivors.Tools.SpriteImport;
 ///   * a character folder -> one clip per animation/direction, e.g.
 ///     animations/&lt;Anim&gt;/&lt;dir&gt;/frame_*.png  ->  clip "&lt;Anim&gt;_&lt;dir&gt;"
 ///     rotations/&lt;name&gt;.png                    ->  region "rotation_&lt;name&gt;"
+///   * a packed sheet + sidecar .json -> the shape the character generator
+///     exports: a uniform grid whose rows are either "rotations" (one still per
+///     compass direction) or "animation" (a clip in one direction). Pass the
+///     .json; the .png beside it is sliced back into frames and repacked, so the
+///     runtime format is identical whatever the art started as.
 ///
 /// The engine never sees the source; it only loads the PNG + JSON, so the
 /// runtime format stays uniform regardless of what the art started as.
@@ -33,16 +38,20 @@ internal static class Program
             if (args.Length < 2)
             {
                 Console.Error.WriteLine(
-                    "usage: spriteimport <input.gif | inputDir> <outputDir> " +
-                    "[--name <name>] [--columns <n>] [--fps <n>] [--default-delay <seconds>]");
+                    "usage: spriteimport <input.gif | inputDir | sheet.json> <outputDir> " +
+                    "[--name <n>] [--columns <n>] [--fps <n>] [--default-delay <s>] " +
+                    "[--rename <from>=<to>]... [--no-loop <clip>]...");
                 return 1;
             }
 
             var input = args[0];
             var outputDir = args[1];
 
-            return Directory.Exists(input)
-                ? ImportFolder(input, outputDir, args)
+            if (Directory.Exists(input))
+                return ImportFolder(input, outputDir, args);
+
+            return input.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
+                ? ImportSheet(input, outputDir, args)
                 : ImportGif(input, outputDir, args);
         }
         catch (Exception ex)
@@ -159,6 +168,102 @@ internal static class Program
         animations.Add(new AnimationDto(clipName, Loop: true, clipFrames));
     }
 
+
+    // ----- Packed sheet + sidecar json -> sliced, then repacked -------------
+
+    private static int ImportSheet(string jsonPath, string outputDir, string[] args)
+    {
+        var descriptor = JsonSerializer.Deserialize<SheetDto>(File.ReadAllText(jsonPath), SheetJsonOptions)
+                         ?? throw new InvalidOperationException($"Could not read sheet descriptor '{jsonPath}'.");
+
+        var sheetInfo = descriptor.Spritesheet
+                        ?? throw new InvalidOperationException("Descriptor has no 'spritesheet' section.");
+
+        var name = GetOption(args, "--name") ?? Path.GetFileNameWithoutExtension(jsonPath);
+        var fps = float.TryParse(GetOption(args, "--fps"), out var f) && f > 0 ? f : 12f;
+        var frameDuration = 1f / fps;
+
+        var renames = ParseRenames(args);
+        var noLoop = new HashSet<string>(GetOptions(args, "--no-loop"), StringComparer.OrdinalIgnoreCase);
+
+        // The generator writes the png next to the json.
+        var sheetPath = Path.Combine(
+            Path.GetDirectoryName(Path.GetFullPath(jsonPath))!,
+            sheetInfo.Path ?? Path.GetFileNameWithoutExtension(jsonPath) + ".png");
+
+        using var sheet = Image.Load<Rgba32>(sheetPath);
+
+        var cellSize = sheetInfo.CellSize
+                       ?? throw new InvalidOperationException("Descriptor has no cell size.");
+
+        var frames = new List<LoadedFrame>();
+        var animations = new List<AnimationDto>();
+
+        foreach (var row in sheetInfo.Rows ?? [])
+        {
+            var y = row.Row * cellSize.Height;
+
+            if (string.Equals(row.Type, "rotations", StringComparison.OrdinalIgnoreCase))
+            {
+                // One still per compass direction. Regions, not a clip: nothing
+                // animates, the game just picks the one matching its facing.
+                var directions = row.Directions ?? [];
+
+                for (var i = 0; i < row.FrameCount && i < directions.Count; i++)
+                {
+                    frames.Add(new LoadedFrame(
+                        $"rotation_{directions[i]}",
+                        Crop(sheet, i * cellSize.Width, y, cellSize.Width, cellSize.Height)));
+                }
+
+                continue;
+            }
+
+            // An animation row: one clip, in a single direction. Sheets carry
+            // several animations now, so the name comes from the descriptor and
+            // --rename maps it to whatever the game asks for.
+            var baseName = Rename(Sanitize(row.Animation ?? "animation"), renames);
+
+            var clipName = string.IsNullOrWhiteSpace(row.Direction)
+                ? baseName
+                : $"{baseName}_{row.Direction}";
+
+            var clipFrames = new List<FrameDto>(row.FrameCount);
+
+            for (var i = 0; i < row.FrameCount; i++)
+            {
+                var regionName = $"{clipName}_{i}";
+
+                frames.Add(new LoadedFrame(
+                    regionName,
+                    Crop(sheet, i * cellSize.Width, y, cellSize.Width, cellSize.Height)));
+
+                clipFrames.Add(new FrameDto(regionName, frameDuration));
+            }
+
+            // Cycles loop, one-shots do not. A swing that looped would restart
+            // itself halfway through the recovery.
+            animations.Add(new AnimationDto(clipName, Loop: !noLoop.Contains(baseName), clipFrames));
+        }
+
+        if (frames.Count == 0)
+            throw new InvalidOperationException($"No rows produced frames from '{jsonPath}'.");
+
+        WriteAtlas(name, outputDir, frames, animations, GetColumns(args), jsonPath);
+        return 0;
+    }
+
+    private static Image<Rgba32> Crop(Image<Rgba32> sheet, int x, int y, int width, int height)
+        => sheet.Clone(ctx => ctx.Crop(new Rectangle(x, y, width, height)));
+
+    /// Generator animation names come from a prompt, so they carry spaces and
+    /// trailing whitespace. Clip names are looked up by string in game code.
+    private static string Sanitize(string value)
+    {
+        var chars = value.Trim().Select(c => char.IsLetterOrDigit(c) ? c : '_').ToArray();
+        return new string(chars).Trim('_');
+    }
+
     // ----- Shared packing ---------------------------------------------------
 
     private static void WriteAtlas(
@@ -273,6 +378,40 @@ internal static class Program
         }
     }
 
+    /// <summary>
+    /// Parses repeated <c>--rename from=to</c> pairs. The generator names an
+    /// animation after the prompt that produced it, so the names are unstable and
+    /// unfit for game code to look up by string.
+    /// </summary>
+    private static Dictionary<string, string> ParseRenames(string[] args)
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var pair in GetOptions(args, "--rename"))
+        {
+            var separator = pair.IndexOf('=');
+
+            if (separator <= 0 || separator == pair.Length - 1)
+                throw new InvalidOperationException($"--rename expects <from>=<to>, got '{pair}'.");
+
+            map[Sanitize(pair[..separator])] = Sanitize(pair[(separator + 1)..]);
+        }
+
+        return map;
+    }
+
+    private static string Rename(string name, Dictionary<string, string> renames)
+        => renames.TryGetValue(name, out var renamed) ? renamed : name;
+
+    private static IEnumerable<string> GetOptions(string[] args, string key)
+    {
+        for (var i = 0; i + 1 < args.Length; i++)
+        {
+            if (string.Equals(args[i], key, StringComparison.Ordinal))
+                yield return args[i + 1];
+        }
+    }
+
     private static int? GetColumns(string[] args)
         => int.TryParse(GetOption(args, "--columns"), out var c) && c > 0 ? c : null;
 
@@ -281,6 +420,11 @@ internal static class Program
         var idx = Array.IndexOf(args, key);
         return idx >= 0 && idx + 1 < args.Length ? args[idx + 1] : null;
     }
+
+    private static readonly JsonSerializerOptions SheetJsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+    };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -313,3 +457,34 @@ internal sealed record AnimationDto(
 internal sealed record FrameDto(
     [property: JsonPropertyName("region")] string Region,
     [property: JsonPropertyName("duration")] float Duration);
+
+// ----- The character generator's sidecar descriptor ------------------------
+
+internal sealed class SheetDto
+{
+    [JsonPropertyName("spritesheet")] public SheetInfoDto? Spritesheet { get; set; }
+}
+
+internal sealed class SheetInfoDto
+{
+    [JsonPropertyName("path")] public string? Path { get; set; }
+    [JsonPropertyName("cell_size")] public CellSizeDto? CellSize { get; set; }
+    [JsonPropertyName("columns")] public int Columns { get; set; }
+    [JsonPropertyName("rows")] public List<SheetRowDto>? Rows { get; set; }
+}
+
+internal sealed class CellSizeDto
+{
+    [JsonPropertyName("width")] public int Width { get; set; }
+    [JsonPropertyName("height")] public int Height { get; set; }
+}
+
+internal sealed class SheetRowDto
+{
+    [JsonPropertyName("row")] public int Row { get; set; }
+    [JsonPropertyName("type")] public string? Type { get; set; }
+    [JsonPropertyName("frame_count")] public int FrameCount { get; set; }
+    [JsonPropertyName("directions")] public List<string>? Directions { get; set; }
+    [JsonPropertyName("animation")] public string? Animation { get; set; }
+    [JsonPropertyName("direction")] public string? Direction { get; set; }
+}

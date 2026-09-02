@@ -79,9 +79,11 @@ public interface IRenderer
     /// Draws a sub-rectangle of a texture into a destination rectangle, tinted.
     /// The texture is identified by an opaque handle the renderer resolves internally.
     /// </summary>
+    /// <param name="flipX">Mirrors the sprite horizontally.</param>
     void DrawSprite(
         in TextureHandle texture,
         in Rectangle2D source,
         in Rectangle2D destination,
-        in Color tint);
+        in Color tint,
+        bool flipX = false);
 }

@@ -19,6 +19,16 @@ public struct SpriteRenderer
     /// <summary>Multiplied with the texture; use <see cref="Color.White"/> for the texture as-is.</summary>
     public Color Tint;
 
+    /// <summary>
+    /// Mirrors the sprite horizontally when drawn.
+    /// </summary>
+    /// <remarks>
+    /// Directional art is usually authored for one side only; flipping is what
+    /// makes a west-facing run out of an east-facing one without doubling the
+    /// number of frames an artist has to produce.
+    /// </remarks>
+    public bool FlipX;
+
     public int Layer;
 }
 

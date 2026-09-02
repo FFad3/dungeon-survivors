@@ -110,11 +110,18 @@ public sealed class RaylibRenderer : IRenderer
         in TextureHandle texture,
         in Rectangle2D source,
         in Rectangle2D destination,
-        in Color tint)
+        in Color tint,
+        bool flipX)
     {
         var nativeTexture = _assets.Resolve(texture);
 
-        var sourceRectangle = new Rectangle(source.X, source.Y, source.Width, source.Height);
+        // Raylib mirrors a sample by reading it with a negative width; the x stays
+        // the left edge of the region either way.
+        var sourceRectangle = new Rectangle(
+            source.X,
+            source.Y,
+            flipX ? -source.Width : source.Width,
+            source.Height);
         var destinationRectangle = new Rectangle(
             destination.X,
             destination.Y,

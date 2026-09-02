@@ -1,0 +1,452 @@
+{
+  "texture": "warrior.png",
+  "frameWidth": 68,
+  "frameHeight": 68,
+  "regions": [
+    {
+      "name": "rotation_south",
+      "x": 0,
+      "y": 0,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "rotation_south-east",
+      "x": 68,
+      "y": 0,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "rotation_east",
+      "x": 136,
+      "y": 0,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "rotation_north-east",
+      "x": 204,
+      "y": 0,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "rotation_north",
+      "x": 272,
+      "y": 0,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "rotation_north-west",
+      "x": 340,
+      "y": 0,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "rotation_west",
+      "x": 408,
+      "y": 0,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "rotation_south-west",
+      "x": 0,
+      "y": 68,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Attack_south_0",
+      "x": 68,
+      "y": 68,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Attack_south_1",
+      "x": 136,
+      "y": 68,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Attack_south_2",
+      "x": 204,
+      "y": 68,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Attack_south_3",
+      "x": 272,
+      "y": 68,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Attack_south_4",
+      "x": 340,
+      "y": 68,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Attack_south_5",
+      "x": 408,
+      "y": 68,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Attack_south_6",
+      "x": 0,
+      "y": 136,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Attack_south_7",
+      "x": 68,
+      "y": 136,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Attack_south_8",
+      "x": 136,
+      "y": 136,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south_0",
+      "x": 204,
+      "y": 136,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south_1",
+      "x": 272,
+      "y": 136,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south_2",
+      "x": 340,
+      "y": 136,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south_3",
+      "x": 408,
+      "y": 136,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south_4",
+      "x": 0,
+      "y": 204,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south_5",
+      "x": 68,
+      "y": 204,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south_6",
+      "x": 136,
+      "y": 204,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south_7",
+      "x": 204,
+      "y": 204,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south-east_0",
+      "x": 272,
+      "y": 204,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south-east_1",
+      "x": 340,
+      "y": 204,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south-east_2",
+      "x": 408,
+      "y": 204,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south-east_3",
+      "x": 0,
+      "y": 272,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south-east_4",
+      "x": 68,
+      "y": 272,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south-east_5",
+      "x": 136,
+      "y": 272,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south-east_6",
+      "x": 204,
+      "y": 272,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_south-east_7",
+      "x": 272,
+      "y": 272,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_east_0",
+      "x": 340,
+      "y": 272,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_east_1",
+      "x": 408,
+      "y": 272,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_east_2",
+      "x": 0,
+      "y": 340,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_east_3",
+      "x": 68,
+      "y": 340,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_east_4",
+      "x": 136,
+      "y": 340,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_east_5",
+      "x": 204,
+      "y": 340,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_east_6",
+      "x": 272,
+      "y": 340,
+      "w": 68,
+      "h": 68
+    },
+    {
+      "name": "Run_east_7",
+      "x": 340,
+      "y": 340,
+      "w": 68,
+      "h": 68
+    }
+  ],
+  "animations": [
+    {
+      "name": "Attack_south",
+      "loop": false,
+      "frames": [
+        {
+          "region": "Attack_south_0",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_1",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_2",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_3",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_4",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_5",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_6",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_7",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Attack_south_8",
+          "duration": 0.083333336
+        }
+      ]
+    },
+    {
+      "name": "Run_south",
+      "loop": true,
+      "frames": [
+        {
+          "region": "Run_south_0",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_1",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_2",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_3",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_4",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_5",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_6",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south_7",
+          "duration": 0.083333336
+        }
+      ]
+    },
+    {
+      "name": "Run_south-east",
+      "loop": true,
+      "frames": [
+        {
+          "region": "Run_south-east_0",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_1",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_2",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_3",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_4",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_5",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_6",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_south-east_7",
+          "duration": 0.083333336
+        }
+      ]
+    },
+    {
+      "name": "Run_east",
+      "loop": true,
+      "frames": [
+        {
+          "region": "Run_east_0",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_1",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_2",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_3",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_4",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_5",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_6",
+          "duration": 0.083333336
+        },
+        {
+          "region": "Run_east_7",
+          "duration": 0.083333336
+        }
+      ]
+    }
+  ]
+}

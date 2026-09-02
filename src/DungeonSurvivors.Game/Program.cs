@@ -1,6 +1,7 @@
-﻿using System.Numerics;
+using System.Numerics;
 using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.Inputs.Snapshots;
+using DungeonSurvivors.Engine.Lifetimes;
 using DungeonSurvivors.Engine.Physics;
 using DungeonSurvivors.Engine.Platform.Raylib;
 using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
@@ -12,15 +13,19 @@ using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 using DungeonSurvivors.Engine.Rendering.Sprites;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Systems;
+using DungeonSurvivors.Engine.Tiles;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Windowing;
 using DungeonSurvivors.Engine.Worlds.ECS.Entities;
 using DungeonSurvivors.Game;
+using DungeonSurvivors.Game.Combat;
+using DungeonSurvivors.Game.Enemies;
+using DungeonSurvivors.Game.Player;
 using Color = System.Drawing.Color;
 
 using var window = new RaylibWindow(new WindowSettings
 {
-    Title = "Dungeon Survivors — collision demo",
+    Title = "Dungeon Survivors — combat demo",
     Info = new WindowInfo(1600, 900),
     Mode = WindowMode.Windowed,
 });
@@ -28,35 +33,49 @@ using var inputDevice = new RaylibInputDevice();
 using var assets = new RaylibTextureAssetManager();
 var renderer = new RaylibRenderer(assets);
 
-// One instance, two stages: FixedUpdate solves the contacts, the render pass
-// draws them.
-var collisions = new CollisionSystem();
-
 var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
 {
-    systems.Add(new CollisionDemoSystem(), UpdateStage.Update);
+    // Update — decisions. Order is the whole contract here: the timers refresh
+    // before anything reads them, input and AI raise attack requests, the state
+    // machine consumes them in the same frame, and hits resolve afterwards.
+    systems.Add(new CombatDemoSystem(), UpdateStage.Update, order: -100);
+    systems.Add(new CombatTimersSystem(), UpdateStage.Update, order: 0);
+    systems.Add(new PlayerInputSystem(), UpdateStage.Update, order: 10);
+    systems.Add(new EnemyAiSystem(), UpdateStage.Update, order: 20);
+    systems.Add(new AttackSystem(), UpdateStage.Update, order: 30);
+    systems.Add(new AttackHitSystem(), UpdateStage.Update, order: 40);
+    systems.Add(new LifetimeSystem(), UpdateStage.Update, order: 50);
 
-    // Physics runs on the fixed clock. The solver is tuned for one step size, so
-    // a frame spike must not be allowed to change how deep bodies interpenetrate.
-    // Order matters: advance, untangle, then put strays back inside the arena.
+    // Visuals follow the simulation: the character system picks the clip or still
+    // from combat state, then the animation system advances whatever it set.
+    systems.Add(new CharacterAnimationSystem(), UpdateStage.Update, order: 60);
+    systems.Add(new SpriteAnimationSystem(), UpdateStage.Update, order: 61);
+
+    // FixedUpdate — physics on its own clock, so a frame spike cannot change how
+    // far a knockback carries.
     systems.Add(new RigidBodyIntegrationSystem(), UpdateStage.FixedUpdate, order: 0);
-    systems.Add(collisions, UpdateStage.FixedUpdate, order: 10);
-    systems.Add(new ArenaBoundsSystem(), UpdateStage.FixedUpdate, order: 20);
+    systems.Add(new CollisionSystem(), UpdateStage.FixedUpdate, order: 10);
+    // The dungeon's walls are not entities, so they cannot go through the solver;
+    // this is the pass that keeps bodies out of solid tiles. It replaces the
+    // invisible window-sized box the arena demo used to be bounded by.
+    systems.Add(new TileCollisionSystem(), UpdateStage.FixedUpdate, order: 20);
 
-    // Reads contacts off the event stream, knowing nothing about the solver.
-    systems.Add(new ContactReportSystem(), UpdateStage.LateUpdate);
+    // LateUpdate — consequences. Death is resolved once everything has had its
+    // say, and the camera moves after whatever it is following.
+    systems.Add(new DeathSystem(), UpdateStage.LateUpdate, order: 0);
+    systems.Add(new CameraFollowSystem(), UpdateStage.LateUpdate, order: 10);
 
-    // 200k rendering stress test — needs CollisionDemoSystem commented out first,
-    // and those entities must never get a CircleCollider.
-    // systems.Add(new SpawningSystem(), UpdateStage.Update);
-    // systems.Add(new MovementSystem(), UpdateStage.Update);
-    // systems.Add(new BallSystem(), UpdateStage.Update);
+    // After the camera has moved, so the bounds the tile renderer culls against
+    // describe the frame about to be drawn rather than the previous one.
+    systems.Add(new CameraBoundsSystem(), UpdateStage.LateUpdate, order: 20);
 }, rendering =>
 {
-    rendering.Add(new CollisionDebugRenderSystem(collisions));
+    // Under everything: the floor is drawn at a negative layer, characters at 10.
+    rendering.Add(new TileMapRenderSystem());
+    rendering.Add(new CombatDebugRenderSystem());
 });
-host.Run();
 
+host.Run();
 
 public sealed class ExampleSceneSystem : ISystem
 {
