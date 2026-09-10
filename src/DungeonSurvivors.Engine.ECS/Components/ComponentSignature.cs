@@ -1,10 +1,14 @@
+using System.Collections;
+using System.Numerics;
+
 namespace DungeonSurvivors.Engine.ECS.Components;
 
-public readonly struct ComponentSignature : IEquatable<ComponentSignature>
+public readonly struct ComponentSignature : IEquatable<ComponentSignature>, IEnumerable<ComponentId>
 {
     const int WordSize = sizeof(ulong) * 8;
     private readonly ulong[]? _mask;
     public int Length => _mask?.Length ?? 0;
+    public static ComponentSignature Empty => default;
 
     private ComponentSignature(ulong[] mask)
     {
@@ -118,6 +122,8 @@ public readonly struct ComponentSignature : IEquatable<ComponentSignature>
         return length == mask.Length ? mask : mask[..length];
     }
 
+    public IEnumerator<ComponentId> GetEnumerator() => new Enumerator(_mask);
+
     public override bool Equals(object? obj)
     {
         return obj is ComponentSignature other && Equals(other);
@@ -145,5 +151,63 @@ public readonly struct ComponentSignature : IEquatable<ComponentSignature>
             hash.Add(GetWord(i));
 
         return hash.ToHashCode();
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => new Enumerator(_mask);
+
+
+    private struct Enumerator : IEnumerator<ComponentId>
+    {
+        private readonly ulong[]? _mask;
+
+        private int _wordIndex;
+        private ulong _word;
+
+        object? IEnumerator.Current => Current;
+        public ComponentId Current { get; private set; }
+
+        internal Enumerator(ulong[]? mask)
+        {
+            _mask = mask;
+            _wordIndex = -1;
+            _word = 0;
+            Current = default;
+        }
+
+        public bool MoveNext()
+        {
+            while (_word == 0)
+            {
+                _wordIndex++;
+
+                if (_mask is null || _wordIndex >= _mask.Length)
+                    return false;
+
+                _word = _mask[_wordIndex];
+            }
+
+            var bit = BitOperations.TrailingZeroCount(_word);
+
+            Current = new ComponentId(
+                _wordIndex * WordSize + bit
+            );
+
+            // clear lowest set bit
+            _word &= _word - 1;
+
+            return true;
+        }
+
+        public void Reset()
+        {
+            _wordIndex = -1;
+            _word = 0;
+            Current = default;
+        }
+
+        public void Dispose()
+        {
+            // TODO release managed resources here
+        }
     }
 }

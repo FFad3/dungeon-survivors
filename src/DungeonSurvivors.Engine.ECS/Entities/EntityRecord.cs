@@ -9,7 +9,7 @@ internal struct EntityRecord(Generation generation, bool isAlive, EntityLocation
     public void Deactivate()
     {
         Generation = Generation.Next();
-        Location = EntityLocation.Unassigned;
+        Location = default;
         IsAlive = false;
     }
 }
