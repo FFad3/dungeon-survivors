@@ -8,4 +8,5 @@ internal interface IArchetypeColumn
     int Count { get; }
     void Erase(int row);
     void CopyTo(int sourceRow, IArchetypeColumn destinationColumn, int destinationRow);
+    void AddDefault();
 }

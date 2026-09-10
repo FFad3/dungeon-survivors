@@ -23,4 +23,6 @@ internal class ArchetypeColumn<T> : IArchetypeColumn where T : struct, IComponen
         var target = (ArchetypeColumn<T>)destination;
         target._components[destinationRow] = _components[sourceRow];
     }
+
+    public void AddDefault() => _components.Add(default);
 }

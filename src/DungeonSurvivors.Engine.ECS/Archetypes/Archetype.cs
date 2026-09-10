@@ -26,6 +26,8 @@ internal class Archetype
     {
         var row = _entities.Count;
         _entities.Add(entity);
+        for (int i = 0; i < _columns.Length; i++)
+            _columns[i].AddDefault();
         return row;
     }
 
