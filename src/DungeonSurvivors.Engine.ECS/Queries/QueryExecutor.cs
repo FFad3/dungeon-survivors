@@ -14,21 +14,24 @@ internal class QueryExecutor
         _cache = new QueryCache(archetypeRegistry);
     }
 
-    public void Execute<T1>(Query query, ComponentAction<T1> action) where T1 : struct, IComponent
+    public void Execute<T1>(Query query, ComponentBatchAction<T1> action) where T1 : struct, IComponent
     {
         var archetypes = _cache.GetMatching(query);
         var componentId1 = GetComponentId<T1>();
         for (int i = 0; i < archetypes.Length; i++)
         {
             var archetype = archetypes[i];
-            var components1 = archetype.GetComponents<T1>(componentId1);
+            var entities = archetype.EntitiesAsSpan();
+            var components1 = archetype.GetComponents<T1>(componentId1).AsSpan();
 
-            for (int j = 0; j < components1.Count; j++)
-                action(ref components1[j]);
+            action(
+                entities,
+                components1
+            );
         }
     }
 
-    public void Execute<T1, T2>(Query query, ComponentAction<T1, T2> action)
+    public void Execute<T1, T2>(Query query, ComponentBatchAction<T1, T2> action)
         where T1 : struct, IComponent
         where T2 : struct, IComponent
     {
@@ -39,17 +42,21 @@ internal class QueryExecutor
         for (int i = 0; i < archetypes.Length; i++)
         {
             var archetype = archetypes[i];
-            var components1 = archetype.GetComponents<T1>(componentId1);
-            var components2 = archetype.GetComponents<T2>(componentId2);
+            var entities = archetype.EntitiesAsSpan();
+            var components1 = archetype.GetComponents<T1>(componentId1).AsSpan();
+            var components2 = archetype.GetComponents<T2>(componentId2).AsSpan();
 
-            for (int j = 0; j < components1.Count; j++)
-                action(ref components1[j], ref components2[j]);
+            action(
+                entities,
+                components1,
+                components2
+            );
         }
     }
 
     public void Execute<T1, T2, T3>(
         Query query,
-        ComponentAction<T1, T2, T3> action)
+        ComponentBatchAction<T1, T2, T3> action)
         where T1 : struct, IComponent
         where T2 : struct, IComponent
         where T3 : struct, IComponent
@@ -62,21 +69,23 @@ internal class QueryExecutor
         for (int i = 0; i < archetypes.Length; i++)
         {
             var archetype = archetypes[i];
-            var components1 = archetype.GetComponents<T1>(componentId1);
-            var components2 = archetype.GetComponents<T2>(componentId2);
-            var components3 = archetype.GetComponents<T3>(componentId3);
+            var entities = archetype.EntitiesAsSpan();
+            var components1 = archetype.GetComponents<T1>(componentId1).AsSpan();
+            var components2 = archetype.GetComponents<T2>(componentId2).AsSpan();
+            var components3 = archetype.GetComponents<T3>(componentId3).AsSpan();
 
-            for (int j = 0; j < components1.Count; j++)
-                action(
-                    ref components1[j],
-                    ref components2[j],
-                    ref components3[j]);
+            action(
+                entities,
+                components1,
+                components2,
+                components3
+            );
         }
     }
 
     public void Execute<T1, T2, T3, T4>(
         Query query,
-        ComponentAction<T1, T2, T3, T4> action)
+        ComponentBatchAction<T1, T2, T3, T4> action)
         where T1 : struct, IComponent
         where T2 : struct, IComponent
         where T3 : struct, IComponent
@@ -93,18 +102,19 @@ internal class QueryExecutor
         {
             var archetype = archetypes[i];
 
-            var components1 = archetype.GetComponents<T1>(componentId1);
-            var components2 = archetype.GetComponents<T2>(componentId2);
-            var components3 = archetype.GetComponents<T3>(componentId3);
-            var components4 = archetype.GetComponents<T4>(componentId4);
+            var entities = archetype.EntitiesAsSpan();
+            var components1 = archetype.GetComponents<T1>(componentId1).AsSpan();
+            var components2 = archetype.GetComponents<T2>(componentId2).AsSpan();
+            var components3 = archetype.GetComponents<T3>(componentId3).AsSpan();
+            var components4 = archetype.GetComponents<T4>(componentId4).AsSpan();
 
-            for (int j = 0; j < components1.Count; j++)
-                action(
-                    ref components1[j],
-                    ref components2[j],
-                    ref components3[j],
-                    ref components4[j]
-                );
+            action(
+                entities,
+                components1,
+                components2,
+                components3,
+                components4
+            );
         }
     }
 

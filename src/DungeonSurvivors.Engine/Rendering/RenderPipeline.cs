@@ -1,8 +1,8 @@
+using DungeonSurvivors.Engine.GameWorlds;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Frames;
 using DungeonSurvivors.Engine.Utils;
 using DungeonSurvivors.Engine.Windowing;
-using DungeonSurvivors.Engine.Worlds;
 
 namespace DungeonSurvivors.Engine.Rendering;
 
@@ -21,9 +21,9 @@ internal sealed class RenderPipeline
         _renderSystems = systems.ToArray();
     }
 
-    internal void Render(World world)
+    internal void Render(GameWorld gameWorld)
     {
-        var context = new RenderPipelineContext(world, _window.Info);
+        var context = new RenderPipelineContext(gameWorld, _window.Info);
 
         BuildViews(context);
         CollectRenderCommands(context);
@@ -35,7 +35,7 @@ internal sealed class RenderPipeline
     {
         using (Profiler.Measure("RENDER1"))
         {
-            _cameraViewCollector.Collect(context.World, context.Frame, context.OutputInfo);
+            _cameraViewCollector.Collect(context.GameWorld, context.Frame, context.OutputInfo);
         }
     }
 
@@ -45,7 +45,7 @@ internal sealed class RenderPipeline
         {
             for (int i = 0; i < _renderSystems.Length; i++)
             {
-                _renderSystems[i].Execute(context.World, context.Frame.Commands);
+                _renderSystems[i].Execute(context.GameWorld, context.Frame.Commands);
             }
         }
     }
@@ -69,15 +69,15 @@ internal sealed class RenderPipeline
     private readonly struct RenderPipelineContext
     {
         internal RenderPipelineContext(
-            World world,
+            GameWorld gameWorld,
             in WindowInfo outputInfo)
         {
-            World = world;
+            GameWorld = gameWorld;
             OutputInfo = outputInfo;
             Frame = new RenderFrame();
         }
 
-        internal World World { get; }
+        internal GameWorld GameWorld { get; }
 
         internal WindowInfo OutputInfo { get; }
 

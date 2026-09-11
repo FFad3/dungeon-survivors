@@ -57,7 +57,7 @@ public class World
         return ref column.Get(location.Row);
     }
 
-    public void Add<T>(Entity entity, T component) where T : struct, IComponent
+    public void Set<T>(Entity entity, T component) where T : struct, IComponent
     {
         var location = _entities.GetLocation(entity);
         var source = _archetypes.Get(location.ArchetypeId);
@@ -121,4 +121,14 @@ public class World
     public bool IsAlive(Entity entity) => _entities.IsAlive(entity);
 
     public Query Query() => new(_queryExecutor);
+
+    public EntityBuilder CreateEntity() => new(this);
+
+    public EntityRef GetRef(Entity entity)
+    {
+        if (!_entities.IsAlive(entity))
+            throw new InvalidOperationException("Entity is not alive.");
+
+        return new EntityRef(this, entity);
+    }
 }

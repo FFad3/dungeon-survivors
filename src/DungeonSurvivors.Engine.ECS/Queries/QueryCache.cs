@@ -7,7 +7,6 @@ internal class QueryCache
 {
     private readonly ArchetypeRegistry _archetypes;
     private readonly Dictionary<Query, QueryCacheEntry> _cache = new();
-
     public QueryCache(ArchetypeRegistry archetypes)
     {
         _archetypes = archetypes;

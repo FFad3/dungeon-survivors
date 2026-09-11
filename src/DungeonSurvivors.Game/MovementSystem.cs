@@ -1,8 +1,10 @@
 using System.Numerics;
+using DungeonSurvivors.Engine.ECS.Components;
+using DungeonSurvivors.Engine.ECS.Entities;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Transforms;
 
-public struct Velocity2D
+public struct Velocity2D : IComponent
 {
     public Vector2 Value;
 }
@@ -12,15 +14,21 @@ public sealed class MovementSystem : ISystem
     public void Update(in SystemUpdateContext context)
     {
         var dt = context.DeltaTime;
-        context.World.Query()
-            .With<Transform2D>()
-            .With<Velocity2D>()
-            .ForEach((ref Transform2D transform, ref Velocity2D velocity) => transform.Position += velocity.Value * dt);
+        context.GameWorld.Query()
+            .ForEach((ReadOnlySpan<Entity> entities, Span<Transform2D> transforms, Span<Velocity2D> velocities) =>
+            {
+                for (int i = 0; i < entities.Length; i++)
+                {
+                    ref var transform = ref transforms[i];
+                    ref readonly var velocity = ref velocities[i];
+                    transform.Position += velocity.Value * dt;
+                }
+            });
     }
 }
 
 
-public struct BallTag
+public struct BallTag : IComponent
 {
 }
 
@@ -30,34 +38,38 @@ public sealed class BallSystem : ISystem
     {
         var halfWidth = context.WindowInfo.Width / 2;
         var halfHeight = context.WindowInfo.Height / 2;
-        
-        
-        context.World.Query()
+
+
+        context.GameWorld.Query()
             .With<BallTag>()
-            .With<Transform2D>()
-            .With<Velocity2D>()
-            .ForEach((ref Transform2D transform, ref Velocity2D velocity) =>
+            .ForEach((ReadOnlySpan<Entity> entities, Span<Transform2D> transforms, Span<Velocity2D> velocities) =>
             {
-                if (transform.Position.X > halfWidth)
+                for (int i = 0; i < entities.Length; i++)
                 {
-                    transform.Position.X = halfWidth;
-                    velocity.Value.X = -MathF.Abs(velocity.Value.X);
-                }
-                else if (transform.Position.X < -halfWidth)
-                {
-                    transform.Position.X = -halfWidth;
-                    velocity.Value.X = MathF.Abs(velocity.Value.X);
-                }
-            
-                if (transform.Position.Y > halfHeight)
-                {
-                    transform.Position.Y = halfHeight;
-                    velocity.Value.Y = -MathF.Abs(velocity.Value.Y);
-                }
-                else if (transform.Position.Y < -halfHeight)
-                {
-                    transform.Position.Y = -halfHeight;
-                    velocity.Value.Y = MathF.Abs(velocity.Value.Y);
+                    ref var transform = ref transforms[i];
+                    ref var velocity = ref velocities[i];
+
+                    if (transform.Position.X > halfWidth)
+                    {
+                        transform.Position.X = halfWidth;
+                        velocity.Value.X = -MathF.Abs(velocity.Value.X);
+                    }
+                    else if (transform.Position.X < -halfWidth)
+                    {
+                        transform.Position.X = -halfWidth;
+                        velocity.Value.X = MathF.Abs(velocity.Value.X);
+                    }
+
+                    if (transform.Position.Y > halfHeight)
+                    {
+                        transform.Position.Y = halfHeight;
+                        velocity.Value.Y = -MathF.Abs(velocity.Value.Y);
+                    }
+                    else if (transform.Position.Y < -halfHeight)
+                    {
+                        transform.Position.Y = -halfHeight;
+                        velocity.Value.Y = MathF.Abs(velocity.Value.Y);
+                    }
                 }
             });
     }

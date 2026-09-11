@@ -15,4 +15,8 @@
     <InternalsVisibleTo Include="DungeonSurvivors.Engine.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DungeonSurvivors.Engine.ECS\DungeonSurvivors.Engine.ECS.csproj" />
+  </ItemGroup>
+
 </Project>

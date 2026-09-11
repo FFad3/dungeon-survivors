@@ -1,15 +1,16 @@
 using System.Drawing;
 using System.Numerics;
+using DungeonSurvivors.Engine.ECS.Components;
 using DungeonSurvivors.Engine.Geometry;
 
-namespace DungeonSurvivors.Engine.Rendering.Sprites;
+namespace DungeonSurvivors.Engine.Rendering.Primitives.Sprites;
 
 /// <summary>
 /// Component that draws a <see cref="Sprites.Sprite"/> at the entity's transform.
 /// Mirrors the shape of the primitive renderers (Size/Color/Layer) so the two
 /// live side by side, but carries a texture-backed sprite rather than raw geometry.
 /// </summary>
-public struct SpriteRenderer
+public struct SpriteRenderer : IComponent
 {
     public Sprite Sprite;
 
@@ -21,7 +22,6 @@ public struct SpriteRenderer
 
     public int Layer;
 }
-
 
 /// <summary>
 /// A drawable, resource-backed image: a texture plus the sub-rectangle of it to

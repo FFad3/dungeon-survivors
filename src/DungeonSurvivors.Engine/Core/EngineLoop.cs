@@ -1,10 +1,10 @@
 using DungeonSurvivors.Engine.Assets;
+using DungeonSurvivors.Engine.GameWorlds;
 using DungeonSurvivors.Engine.Inputs;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Utils;
 using DungeonSurvivors.Engine.Windowing;
-using DungeonSurvivors.Engine.Worlds;
 
 namespace DungeonSurvivors.Engine.Core;
 
@@ -32,7 +32,7 @@ internal sealed class EngineLoop : IEngineLoop
     private readonly IWindow _window;
     private readonly Input _input;
     private readonly IEngineTime _engineTime;
-    private readonly World _world;
+    private readonly GameWorld _gameWorld;
     private readonly IAssetManager _assets;
     private readonly ISystemScheduler _systems;
 
@@ -43,7 +43,7 @@ internal sealed class EngineLoop : IEngineLoop
     public EngineLoop(IWindow window,
         Input input,
         IEngineTime engineTime,
-        World world,
+        GameWorld gameWorld,
         IAssetManager assets,
         ISystemScheduler systems,
         RenderPipeline renderPipeline)
@@ -52,7 +52,7 @@ internal sealed class EngineLoop : IEngineLoop
         _input = input;
         _engineTime = engineTime;
         _systems = systems;
-        _world = world;
+        _gameWorld = gameWorld;
         _assets = assets;
         _renderPipeline = renderPipeline;
     }
@@ -136,7 +136,7 @@ internal sealed class EngineLoop : IEngineLoop
 
         using (Profiler.Measure("Render"))
         {
-            _renderPipeline.Render(_world);
+            _renderPipeline.Render(_gameWorld);
         }
         //_world.AdvanceFrame();
     }
@@ -144,7 +144,7 @@ internal sealed class EngineLoop : IEngineLoop
     private void RunStage(UpdateStage stage, float deltaTime)
     {
         var context = new SystemUpdateContext(
-            _world,
+            _gameWorld,
             _assets,
             _input.Current,
             deltaTime,

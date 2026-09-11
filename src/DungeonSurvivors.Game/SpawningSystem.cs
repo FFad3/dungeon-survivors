@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Numerics;
+using DungeonSurvivors.Engine.GameWorlds;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 using DungeonSurvivors.Engine.Systems;
@@ -23,11 +24,11 @@ public sealed class SpawningSystem : ISystem
         if (_initialized)
             return;
 
-        SpawnCamera(context.World);
+        SpawnCamera(context.GameWorld);
 
         for (int i = 0; i < MaxCount; i++)
         {
-            Spawn(context.World);
+            Spawn(context.GameWorld);
         }
 
         _initialized = true;
@@ -44,38 +45,40 @@ public sealed class SpawningSystem : ISystem
         //     Console.WriteLine(_count);
     }
 
-    private void SpawnCamera(World world)
+    private void SpawnCamera(GameWorld gameWorld)
     {
-        world.CreateEntity()
-            .Set(new Transform2D
+        var e = gameWorld.CreateEntity()
+            .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
             })
-            .Set(Camera2DComponent.Default)
-            .Set(CameraOutputComponent.Default);
+            .With(Camera2DComponent.Default)
+            .With(CameraOutputComponent.Default)
+            .Build();
     }
 
-    private void Spawn(World world)
+    private void Spawn(GameWorld gameWorld)
     {
         var size = MinSize + Random.Shared.NextSingle() * (MaxSize - MinSize);
         var color = RandomColorWithAlpha();
 
-        world.CreateEntity()
-            .Set(new RectangleRenderer()
+        var e = gameWorld.CreateEntity()
+            .With(new RectangleRenderer()
             {
                 Size = new Vector2(size),
                 Color = color,
                 Layer = 3
             })
-            .Set(new Transform2D
+            .With(new Transform2D
             {
                 Position = Vector2.Zero
             })
-            .Set(new Velocity2D()
+            .With(new Velocity2D()
             {
                 Value = new Vector2(Random.Shared.Next(-90, 90), Random.Shared.Next(-90, 90))
             })
-            .Set(new BallTag());
+            .With(new BallTag())
+            .Build();
     }
 
     static Color RandomColorWithAlpha()

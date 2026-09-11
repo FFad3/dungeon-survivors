@@ -53,32 +53,38 @@ public readonly record struct Query
 
     #region Queries
 
-    public void ForeEach<T1>(ComponentAction<T1> action)
+    public void ForEach<T1>(ComponentBatchAction<T1> action)
         where T1 : struct, IComponent
     {
         var instance = With<T1>();
         _executor.Execute(instance, action);
     }
 
-    public void ForeEach<T1, T2>(ComponentAction<T1, T2> action)
+    public void ForEach<T1, T2>(ComponentBatchAction<T1, T2> action)
         where T1 : struct, IComponent
         where T2 : struct, IComponent
     {
+        var instance = With<T1>().With<T2>();
+        _executor.Execute(instance, action);
     }
 
-    public void ForeEach<T1, T2, T3>(ComponentAction<T1, T2, T3> action)
+    public void ForEach<T1, T2, T3>(ComponentBatchAction<T1, T2, T3> action)
         where T1 : struct, IComponent
         where T2 : struct, IComponent
         where T3 : struct, IComponent
     {
+        var instance = With<T1>().With<T2>().With<T3>();
+        _executor.Execute(instance, action);
     }
 
-    public void ForeEach<T1, T2, T3, T4>(ComponentAction<T1, T2, T3, T4> action)
+    public void ForEach<T1, T2, T3, T4>(ComponentBatchAction<T1, T2, T3, T4> action)
         where T1 : struct, IComponent
         where T2 : struct, IComponent
         where T3 : struct, IComponent
         where T4 : struct, IComponent
     {
+        var instance = With<T1>().With<T2>().With<T3>().With<T4>();
+        _executor.Execute(instance, action);
     }
 
     #endregion

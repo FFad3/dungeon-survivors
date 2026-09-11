@@ -58,4 +58,6 @@ internal class Archetype
             sourceColumn.CopyTo(sourceRow, destinationColumn, destinationRow);
         }
     }
+
+    public ReadOnlySpan<Entity> EntitiesAsSpan() => _entities.AsSpan();
 }

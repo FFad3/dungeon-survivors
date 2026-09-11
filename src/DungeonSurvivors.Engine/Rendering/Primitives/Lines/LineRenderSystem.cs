@@ -1,25 +1,29 @@
+using DungeonSurvivors.Engine.GameWorlds;
 using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Transforms;
-using DungeonSurvivors.Engine.Worlds;
 
 namespace DungeonSurvivors.Engine.Rendering.Primitives.Lines;
 
 internal sealed class LineRenderSystem : IRenderSystem
 {
-    public void Execute(World world, IRenderQueue commands)
+    public void Execute(GameWorld gameWorld, IRenderQueue commands)
     {
-        foreach (var entity in world.Query().With<Transform2D>().With<LineRenderer>())
-        {
-            ref readonly var transform = ref entity.Get<Transform2D>();
-            ref readonly var lineRenderer = ref entity.Get<LineRenderer>();
+        gameWorld.Query()
+            .ForEach<Transform2D, LineRenderer>((_, transforms, renderers) =>
+            {
+                for (int i = 0; i < transforms.Length; i++)
+                {
+                    ref readonly var transform = ref transforms[i];
+                    ref readonly var lineRenderer = ref renderers[i];
 
-            var line = new Line2D(
-                transform.Position + lineRenderer.Start,
-                transform.Position + lineRenderer.End);
+                    var line = new Line2D(
+                        transform.Position + lineRenderer.Start,
+                        transform.Position + lineRenderer.End);
 
-            commands.Enqueue(
-                new DrawLineCommand(line, lineRenderer.Thickness, lineRenderer.Color),
-                lineRenderer.Layer);
-        }
+                    commands.Enqueue(
+                        new DrawLineCommand(line, lineRenderer.Thickness, lineRenderer.Color),
+                        lineRenderer.Layer);
+                }
+            });
     }
 }

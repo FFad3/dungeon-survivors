@@ -1,4 +1,7 @@
-namespace DungeonSurvivors.Engine.Rendering.Animation;
+using DungeonSurvivors.Engine.ECS.Components;
+using DungeonSurvivors.Engine.Rendering.Animation;
+
+namespace DungeonSurvivors.Engine.Animation;
 
 /// <summary>
 /// Component that plays a <see cref="SpriteAnimationClip"/> on an entity. The
@@ -6,7 +9,7 @@ namespace DungeonSurvivors.Engine.Rendering.Animation;
 /// current frame into the entity's SpriteRenderer, keeping the render path
 /// unaware of time.
 /// </summary>
-public struct SpriteAnimator
+public struct SpriteAnimator : IComponent
 {
     public SpriteAnimationClip? Clip;
     public float Elapsed;

@@ -25,4 +25,6 @@ internal class ComponentStorage<T> : IComponentStorage where T : struct, ICompon
     }
 
     public void AddDefault() => _components.Add(default);
+
+    public Span<T> AsSpan() => _components.AsSpan();
 }

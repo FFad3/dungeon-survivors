@@ -1,33 +1,39 @@
 using System.Numerics;
+using DungeonSurvivors.Engine.GameWorlds;
 using DungeonSurvivors.Engine.Rendering.Frames;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Windowing;
-using DungeonSurvivors.Engine.Worlds;
 
 namespace DungeonSurvivors.Engine.Rendering.Cameras;
 
 internal sealed class CameraViewCollector
 {
-    public void Collect(World world, RenderFrame frame, in WindowInfo windowInfo)
+    public void Collect(GameWorld gameWorld, RenderFrame frame, in WindowInfo windowInfo)
     {
         var outputSize = new Vector2(windowInfo.Width, windowInfo.Height);
 
-        world.Query()
-            .With<Transform2D>()
-            .With<Camera2DComponent>()
-            .With<CameraOutputComponent>()
-            .ForEach((ref Transform2D transform, ref Camera2DComponent cameraSettings, ref CameraOutputComponent cameraOutput) =>
+        gameWorld.Query()
+            .ForEach<Transform2D, Camera2DComponent, CameraOutputComponent>((_, transforms, cameraSettings,
+                cameraOutputs) =>
             {
-                var viewport = ToViewPort(cameraOutput.Viewport, outputSize);
+                for (int i = 0; i < transforms.Length; i++)
+                {
+                    var viewport = ToViewPort(
+                        cameraOutputs[i].Viewport,
+                        outputSize);
 
-                var renderCamera = new Camera2D(
-                    viewport.Center,
-                    transform.Position,
-                    0f, // should be from transform
-                    cameraSettings.Zoom);
+                    var renderCamera = new Camera2D(
+                        viewport.Center,
+                        transforms[i].Position,
+                        0f, // should be from transform
+                        cameraSettings[i].Zoom);
 
-                frame.AddView(renderCamera, viewport, cameraOutput.Order);
+                    frame.AddView(
+                        renderCamera,
+                        viewport,
+                        cameraOutputs[i].Order);
+                }
             });
     }
 

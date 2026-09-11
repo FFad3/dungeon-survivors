@@ -1,26 +1,27 @@
 ﻿using System.Numerics;
+using DungeonSurvivors.Engine.Animation;
 using DungeonSurvivors.Engine.Audio;
 using DungeonSurvivors.Engine.Core;
+using DungeonSurvivors.Engine.ECS.Entities;
 using DungeonSurvivors.Engine.Inputs.Snapshots;
 using DungeonSurvivors.Engine.Platform.Raylib;
 using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
-using DungeonSurvivors.Engine.Rendering.Animation;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
 using DungeonSurvivors.Engine.Rendering.Primitives.Lines;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
+using DungeonSurvivors.Engine.Rendering.Primitives.Sprites;
 using DungeonSurvivors.Engine.Rendering.Sprites;
 using DungeonSurvivors.Engine.Rendering.Views;
 using DungeonSurvivors.Engine.Systems;
 using DungeonSurvivors.Engine.Transforms;
 using DungeonSurvivors.Engine.Windowing;
-using DungeonSurvivors.Engine.Worlds.ECS.Entities;
 using DungeonSurvivors.Game;
 using Color = System.Drawing.Color;
 
 using var window = new RaylibWindow(new WindowSettings()
 {
-    Mode = WindowMode.Fullscreen
+    Mode = WindowMode.Windowed
 });
 using var inputDevice = new RaylibInputDevice();
 using var audioDevice = new RaylibAudioDevice();
@@ -71,79 +72,81 @@ public sealed class ExampleSceneSystem : ISystem
         if (_initialized)
             return;
 
-        var world = context.World;
+        var world = context.GameWorld;
 
         _actor1 = world.CreateEntity()
-            .Set(new Transform2D
+            .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
             })
-            .Set(Camera2DComponent.Default)
-            .Set(new CameraOutputComponent
+            .With(Camera2DComponent.Default)
+            .With(new CameraOutputComponent
             {
                 Viewport = new NormalizedViewport(
                     Vector2.Zero,
                     new Vector2(0.5f, 0.5f))
             })
-            .Set(new CircleRenderer()
+            .With(new CircleRenderer()
             {
-                Radius = _size/2f,
+                Radius = _size / 2f,
                 Color = Color.Red,
                 Layer = 0
             })
-            .Set(new LineRenderer()
+            .With(new LineRenderer()
             {
                 Start = new Vector2(0, 0),
-                End = new Vector2(_size/2f, _size/2f),
+                End = new Vector2(_size / 2f, _size / 2f),
                 Thickness = 3f,
                 Color = Color.Blue,
                 Layer = 0
             })
-            .Entity;
+            .Build();
 
 
         _actor2 = world.CreateEntity()
-            .Set(new Transform2D
+            .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
             })
-            .Set(Camera2DComponent.Default)
-            .Set(new CameraOutputComponent
+            .With(Camera2DComponent.Default)
+            .With(new CameraOutputComponent
             {
                 Viewport = new NormalizedViewport(
                     new Vector2(0.5f, 0f),
                     new Vector2(0.5f, 0.5f))
             })
-            .Set(new RectangleRenderer()
+            .With(new RectangleRenderer()
             {
                 Size = new Vector2(_size, _size),
                 Color = Color.Blue,
                 Layer = 0
             })
-            .Set(new LineRenderer()
+            .With(new LineRenderer()
             {
                 Start = new Vector2(0, 0),
                 End = new Vector2(_size / 2f, _size / 2f),
                 Thickness = 3f,
                 Color = Color.Red,
                 Layer = 0
-            }).Entity;
+            })
+            .Build();
 
 
         world.CreateEntity()
-            .Set(new Transform2D
+            .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
             })
-            .Set(new Camera2DComponent()
+            .With(new Camera2DComponent()
             {
                 Zoom = 1.5f
             })
-            .Set(new CameraOutputComponent
+            .With(new CameraOutputComponent
             {
                 Viewport = NormalizedViewport.BottomHalf
-            });
-        
+            })
+            .Build();
+
         var columnCount = (int)MathF.Ceiling((_max - _min) / _size);
         var rowCount = columnCount;
 
@@ -158,18 +161,19 @@ public sealed class ExampleSceneSystem : ISystem
                 var isDark = (row + column) % 2 == 0;
 
                 world.CreateEntity()
-                    .Set(new Transform2D
+                    .With(new Transform2D
                     {
                         Position = position
                     })
-                    .Set(new RectangleRenderer
+                    .With(new RectangleRenderer
                     {
                         Size = new Vector2(_size, _size),
                         Color = isDark
                             ? Color.White
                             : Color.Gray,
                         Layer = -1
-                    });
+                    })
+                    .Build();
             }
         }
 
@@ -181,18 +185,19 @@ public sealed class ExampleSceneSystem : ISystem
         var idle = _rangerAtlas.GetAnimation($"Breathing_Idle_{_facing}");
 
         _ranger = world.CreateEntity()
-            .Set(new Transform2D
+            .With(new Transform2D
             {
                 Position = new Vector2(0f, 0f)
             })
-            .Set(new SpriteRenderer
+            .With(new SpriteRenderer
             {
                 Sprite = idle.Frames[0],
                 Size = new Vector2(88f, 88f),
                 Tint = Color.White,
                 Layer = 1
             })
-            .Set(SpriteAnimator.Play(idle)).Entity;
+            .With(SpriteAnimator.Play(idle))
+            .Build();
 
         _initialized = true;
     }
@@ -210,7 +215,7 @@ public sealed class ExampleSceneSystem : ISystem
         if (keyboard.IsKeyDown(Key.A) || keyboard.IsKeyDown(Key.Left)) direction.X -= 1f;
         if (keyboard.IsKeyDown(Key.D) || keyboard.IsKeyDown(Key.Right)) direction.X += 1f;
 
-        var ranger = context.World.GetRef(_ranger);
+        var ranger = context.GameWorld.GetRef(_ranger);
         ref var transform = ref ranger.Get<Transform2D>();
         ref var animator = ref ranger.Get<SpriteAnimator>();
 
@@ -266,33 +271,40 @@ public sealed class ExampleSceneSystem : ISystem
 
         UpdateRanger(in context);
 
-        foreach (var entityRef in context.World.Query().With<Transform2D>())
-        {
-            ref var transform = ref entityRef.Get<Transform2D>();
+        var dt = context.DeltaTime;
+        context.GameWorld.Query()
+            .ForEach((ReadOnlySpan<Entity> entities ,Span<Transform2D> transforms) =>
+                {
+                    for (int i = 0; i < entities.Length; i++)
+                    {
+                        var entity = entities[i];
+                        ref var transform = ref transforms[i];
+                        
+                        if (_actor1 == entity)
+                        {
+                            var movement = _speed * dt * _dir1;
+                            transform.Position.X += movement;
 
-            if (_actor1 == entityRef.Entity)
-            {
-                var movement = _speed * context.DeltaTime * _dir1;
-                transform.Position.X += movement;
+                            if (transform.Position.X > _max)
+                                _dir1 = -1;
 
-                if (transform.Position.X > _max)
-                    _dir1 = -1;
+                            if (transform.Position.X < _min)
+                                _dir1 = 1;
+                        }
 
-                if (transform.Position.X < _min)
-                    _dir1 = 1;
-            }
+                        if (_actor2 == entity)
+                        {
+                            transform.Position.Y += _speed * dt * _dir2;
 
-            if (_actor2 == entityRef.Entity)
-            {
-                transform.Position.Y += _speed * context.DeltaTime * _dir2;
+                            if (transform.Position.Y > _max)
+                                _dir2 = -1;
 
-                if (transform.Position.Y > _max)
-                    _dir2 = -1;
-                
-                if (transform.Position.Y < _min)
-                    _dir2 = 1;
-            }
-            
-        }
+                            if (transform.Position.Y < _min)
+                                _dir2 = 1;
+                        }
+                    }
+                    
+                }
+            );
     }
 }

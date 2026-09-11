@@ -1,8 +1,8 @@
-using DungeonSurvivors.Engine.Worlds;
+using DungeonSurvivors.Engine.GameWorlds;
 
 namespace DungeonSurvivors.Engine.Rendering;
 
 public interface IRenderSystem
 {
-    void Execute(World world, IRenderQueue commands);
+    void Execute(GameWorld gameWorld, IRenderQueue commands);
 }

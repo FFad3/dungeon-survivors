@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using DungeonSurvivors.Engine.Geometry;
 using DungeonSurvivors.Engine.Rendering;
 using DungeonSurvivors.Engine.Rendering.Animation;
+using DungeonSurvivors.Engine.Rendering.Primitives.Sprites;
 
 namespace DungeonSurvivors.Engine.Rendering.Sprites;
 
