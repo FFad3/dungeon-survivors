@@ -5,7 +5,7 @@ namespace DungeonSurvivors.Engine.ECS.Components;
 internal class ComponentRegistry
 {
     private readonly Dictionary<Type, ComponentId> _componentIdByType = new();
-    private readonly Dictionary<ComponentId, Func<IArchetypeColumn>> _factoriesById = new();
+    private readonly Dictionary<ComponentId, Func<IComponentStorage>> _factoriesById = new();
 
     //TODO: Add Create ComponentColumn 
 
@@ -18,11 +18,11 @@ internal class ComponentRegistry
 
         id = new ComponentId(_componentIdByType.Count);
         _componentIdByType.Add(type, id);
-        _factoriesById.Add(id, () => new ArchetypeColumn<T>(id));
+        _factoriesById.Add(id, () => new ComponentStorage<T>(id));
 
         return id;
     }
 
-    public IArchetypeColumn CreateColumn(ComponentId componentId)
+    public IComponentStorage CreateColumn(ComponentId componentId)
         => _factoriesById[componentId]();
 }

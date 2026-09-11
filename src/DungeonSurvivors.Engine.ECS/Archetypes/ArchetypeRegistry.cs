@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using DungeonSurvivors.Engine.ECS.Components;
 
 namespace DungeonSurvivors.Engine.ECS.Archetypes;
@@ -30,7 +31,7 @@ internal class ArchetypeRegistry
         if (_archetypesBySignature.TryGetValue(signature, out var archetype))
             return archetype;
 
-        var columns = new List<IArchetypeColumn>();
+        var columns = new List<IComponentStorage>();
         foreach (var componentId in signature)
             columns.Add(_components.CreateColumn(componentId));
 
@@ -42,4 +43,7 @@ internal class ArchetypeRegistry
 
         return archetype;
     }
+    
+    internal ReadOnlySpan<Archetype> AsReadOnlySpan()
+        => CollectionsMarshal.AsSpan(_archetypes);
 }

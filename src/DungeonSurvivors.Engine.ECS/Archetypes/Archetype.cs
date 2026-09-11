@@ -9,10 +9,10 @@ internal class Archetype
     public ArchetypeId Id { get; }
     public ComponentSignature Signature { get; }
     private readonly DenseArray<Entity> _entities = new();
-    private readonly IArchetypeColumn[] _columns;
-    private readonly Dictionary<ComponentId, IArchetypeColumn> _columnsByComponentId;
+    private readonly IComponentStorage[] _columns;
+    private readonly Dictionary<ComponentId, IComponentStorage> _columnsByComponentId;
 
-    public Archetype(ArchetypeId id, ComponentSignature signature, IEnumerable<IArchetypeColumn> columns)
+    public Archetype(ArchetypeId id, ComponentSignature signature, IEnumerable<IComponentStorage> columns)
     {
         Id = id;
         Signature = signature;
@@ -20,7 +20,10 @@ internal class Archetype
         _columnsByComponentId = _columns.ToDictionary(x => x.ComponentId, x => x);
     }
 
-    internal IArchetypeColumn GetColumn(ComponentId componentId) => _columnsByComponentId[componentId];
+    internal IComponentStorage GetComponents(ComponentId componentId) => _columnsByComponentId[componentId];
+
+    internal ComponentStorage<T> GetComponents<T>(ComponentId componentId) where T : struct, IComponent
+        => (ComponentStorage<T>)_columnsByComponentId[componentId];
 
     public int Add(Entity entity)
     {
@@ -49,9 +52,9 @@ internal class Archetype
         {
             if (!destination.Has(componentId))
                 continue;
-            
-            var sourceColumn = GetColumn(componentId);
-            var destinationColumn = destination.GetColumn(componentId);
+
+            var sourceColumn = GetComponents(componentId);
+            var destinationColumn = destination.GetComponents(componentId);
             sourceColumn.CopyTo(sourceRow, destinationColumn, destinationRow);
         }
     }
