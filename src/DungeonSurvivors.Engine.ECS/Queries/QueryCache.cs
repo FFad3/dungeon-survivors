@@ -6,13 +6,13 @@ namespace DungeonSurvivors.Engine.ECS.Queries;
 internal class QueryCache
 {
     private readonly ArchetypeRegistry _archetypes;
-    private readonly Dictionary<Query, QueryCacheEntry> _cache = new();
+    private readonly Dictionary<QuerySignature, QueryCacheEntry> _cache = new();
     public QueryCache(ArchetypeRegistry archetypes)
     {
         _archetypes = archetypes;
     }
 
-    public ReadOnlySpan<Archetype> GetMatching(Query query)
+    public ReadOnlySpan<Archetype> GetMatching(QuerySignature query)
     {
         if (!_cache.TryGetValue(query, out var entry))
         {

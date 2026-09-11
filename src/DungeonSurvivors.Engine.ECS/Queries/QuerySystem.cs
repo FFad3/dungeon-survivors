@@ -3,21 +3,26 @@ using DungeonSurvivors.Engine.ECS.Components;
 
 namespace DungeonSurvivors.Engine.ECS.Queries;
 
-internal class QueryExecutor
+internal class QuerySystem
 {
     private readonly ComponentRegistry _components;
     private readonly QueryCache _cache;
 
-    internal QueryExecutor(ComponentRegistry components, ArchetypeRegistry archetypeRegistry)
+    public QuerySystem(ComponentRegistry components,ArchetypeRegistry archetypes)
     {
         _components = components;
-        _cache = new QueryCache(archetypeRegistry);
+        _cache = new QueryCache(archetypes);
     }
 
     public void Execute<T1>(Query query, ComponentBatchAction<T1> action) where T1 : struct, IComponent
     {
-        var archetypes = _cache.GetMatching(query);
-        var componentId1 = GetComponentId<T1>();
+        var componentId1 = _components.GetId<T1>();
+
+        var signature = query.Signature
+            .Require(componentId1);
+
+        var archetypes = _cache.GetMatching(signature);
+
         for (int i = 0; i < archetypes.Length; i++)
         {
             var archetype = archetypes[i];
@@ -35,9 +40,14 @@ internal class QueryExecutor
         where T1 : struct, IComponent
         where T2 : struct, IComponent
     {
-        var archetypes = _cache.GetMatching(query);
-        var componentId1 = GetComponentId<T1>();
-        var componentId2 = GetComponentId<T2>();
+        var componentId1 = _components.GetId<T1>();
+        var componentId2 = _components.GetId<T2>();
+
+        var signature = query.Signature
+            .Require(componentId1)
+            .Require(componentId2);
+
+        var archetypes = _cache.GetMatching(signature);
 
         for (int i = 0; i < archetypes.Length; i++)
         {
@@ -61,10 +71,16 @@ internal class QueryExecutor
         where T2 : struct, IComponent
         where T3 : struct, IComponent
     {
-        var archetypes = _cache.GetMatching(query);
-        var componentId1 = GetComponentId<T1>();
-        var componentId2 = GetComponentId<T2>();
-        var componentId3 = GetComponentId<T3>();
+        var componentId1 = _components.GetId<T1>();
+        var componentId2 = _components.GetId<T2>();
+        var componentId3 = _components.GetId<T3>();
+
+        var signature = query.Signature
+            .Require(componentId1)
+            .Require(componentId2)
+            .Require(componentId3);
+
+        var archetypes = _cache.GetMatching(signature);
 
         for (int i = 0; i < archetypes.Length; i++)
         {
@@ -91,12 +107,18 @@ internal class QueryExecutor
         where T3 : struct, IComponent
         where T4 : struct, IComponent
     {
-        var archetypes = _cache.GetMatching(query);
+        var componentId1 = _components.GetId<T1>();
+        var componentId2 = _components.GetId<T2>();
+        var componentId3 = _components.GetId<T3>();
+        var componentId4 = _components.GetId<T4>();
 
-        var componentId1 = GetComponentId<T1>();
-        var componentId2 = GetComponentId<T2>();
-        var componentId3 = GetComponentId<T3>();
-        var componentId4 = GetComponentId<T4>();
+        var signature = query.Signature
+            .Require(componentId1)
+            .Require(componentId2)
+            .Require(componentId4)
+            .Require(componentId3);
+
+        var archetypes = _cache.GetMatching(signature);
 
         for (int i = 0; i < archetypes.Length; i++)
         {
@@ -118,5 +140,17 @@ internal class QueryExecutor
         }
     }
 
-    internal ComponentId GetComponentId<T>() where T : struct, IComponent => _components.GetId<T>();
+    internal Query CreateQuery(IEnumerable<Type> required, IEnumerable<Type> excluded)
+    {
+        var all = ComponentSignature.Empty;
+        var none = ComponentSignature.Empty;
+
+        foreach (var type in required)
+            all = all.With(_components.GetId(type));
+
+        foreach (var type in excluded)
+            none = none.With(_components.GetId(type));
+
+        return new Query(this, new QuerySignature(all, none));
+    }
 }

@@ -10,7 +10,7 @@ public class World
     private readonly ComponentRegistry _components;
     private readonly EntityRegistry _entities;
     private readonly ArchetypeRegistry _archetypes;
-    private readonly QueryExecutor _queryExecutor;
+    private readonly QuerySystem _queryExecutor;
 
     public World()
     {
@@ -120,7 +120,7 @@ public class World
 
     public bool IsAlive(Entity entity) => _entities.IsAlive(entity);
 
-    public Query Query() => new(_queryExecutor);
+    public QueryBuilder Query() => new(_queryExecutor);
 
     public EntityBuilder CreateEntity() => new(this);
 

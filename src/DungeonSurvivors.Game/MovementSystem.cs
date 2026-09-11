@@ -39,7 +39,6 @@ public sealed class BallSystem : ISystem
         var halfWidth = context.WindowInfo.Width / 2;
         var halfHeight = context.WindowInfo.Height / 2;
 
-
         context.GameWorld.Query()
             .With<BallTag>()
             .ForEach((ReadOnlySpan<Entity> entities, Span<Transform2D> transforms, Span<Velocity2D> velocities) =>
