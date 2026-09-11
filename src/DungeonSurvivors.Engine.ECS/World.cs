@@ -1,6 +1,7 @@
 using DungeonSurvivors.Engine.ECS.Archetypes;
 using DungeonSurvivors.Engine.ECS.Components;
 using DungeonSurvivors.Engine.ECS.Entities;
+using DungeonSurvivors.Engine.ECS.Queries;
 
 namespace DungeonSurvivors.Engine.ECS;
 
@@ -9,12 +10,14 @@ public class World
     private readonly ComponentRegistry _components;
     private readonly EntityRegistry _entities;
     private readonly ArchetypeRegistry _archetypes;
+    private readonly QueryExecutor _queryExecutor;
 
     public World()
     {
         _components = new();
         _entities = new();
         _archetypes = new(_components);
+        _queryExecutor = new(_components, _archetypes);
     }
 
     public Entity Create()
@@ -50,7 +53,7 @@ public class World
         var archetype = _archetypes.Get(location.ArchetypeId);
         var componentId = _components.GetId<T>();
 
-        var column = (ArchetypeColumn<T>)archetype.GetColumn(componentId);
+        var column = archetype.GetComponents<T>(componentId);
         return ref column.Get(location.Row);
     }
 
@@ -62,7 +65,7 @@ public class World
 
         if (source.Has(componentId))
         {
-            var column = (ArchetypeColumn<T>)source.GetColumn(componentId);
+            var column = source.GetComponents<T>(componentId);
             column.Get(location.Row) = component;
         }
 
@@ -72,7 +75,7 @@ public class World
         //Copy
         var destinationRow = destination.Add(entity);
         source.CopyRowTo(location.Row, destination, destinationRow);
-        ((ArchetypeColumn<T>)destination.GetColumn(componentId)).Get(location.Row) = component;
+        destination.GetComponents<T>(componentId).Get(location.Row) = component;
 
         var moved = source.Erase(location.Row, out var movedEntity);
 
@@ -116,4 +119,6 @@ public class World
     }
 
     public bool IsAlive(Entity entity) => _entities.IsAlive(entity);
+
+    public Query Query() => new(_queryExecutor);
 }

@@ -1,0 +1,89 @@
+using DungeonSurvivors.Engine.ECS.Components;
+
+namespace DungeonSurvivors.Engine.ECS.Queries;
+
+public readonly record struct Query
+{
+    private readonly QueryExecutor _executor;
+    private readonly ComponentSignature _all;
+    private readonly ComponentSignature _none;
+
+    internal Query(QueryExecutor executor)
+        : this(
+            executor,
+            ComponentSignature.Empty,
+            ComponentSignature.Empty)
+    {
+    }
+
+    private Query(
+        QueryExecutor executor,
+        ComponentSignature all,
+        ComponentSignature none
+    )
+    {
+        _all = all;
+        _none = none;
+        _executor = executor;
+    }
+
+    public Query With<T>() where T : struct, IComponent
+    {
+        var componentId = _executor.GetComponentId<T>();
+        var all = _all.With(componentId);
+
+        if (all.Overlaps(_none))
+            throw new InvalidOperationException(
+                $"Component {typeof(T).Name} is already excluded.");
+
+        return new Query(_executor, all, _none);
+    }
+
+    public Query Without<T>() where T : struct, IComponent
+    {
+        var componentId = _executor.GetComponentId<T>();
+        var none = _none.With(componentId);
+
+        if (none.Overlaps(_all))
+            throw new InvalidOperationException(
+                $"Component {typeof(T).Name} is already required.");
+
+        return new Query(_executor, _all, none);
+    }
+
+    #region Queries
+
+    public void ForeEach<T1>(ComponentAction<T1> action)
+        where T1 : struct, IComponent
+    {
+        var instance = With<T1>();
+        _executor.Execute(instance, action);
+    }
+
+    public void ForeEach<T1, T2>(ComponentAction<T1, T2> action)
+        where T1 : struct, IComponent
+        where T2 : struct, IComponent
+    {
+    }
+
+    public void ForeEach<T1, T2, T3>(ComponentAction<T1, T2, T3> action)
+        where T1 : struct, IComponent
+        where T2 : struct, IComponent
+        where T3 : struct, IComponent
+    {
+    }
+
+    public void ForeEach<T1, T2, T3, T4>(ComponentAction<T1, T2, T3, T4> action)
+        where T1 : struct, IComponent
+        where T2 : struct, IComponent
+        where T3 : struct, IComponent
+        where T4 : struct, IComponent
+    {
+    }
+
+    #endregion
+
+    public bool Matches(ComponentSignature signature)
+        => signature.ContainsAll(_all)
+           && !signature.Overlaps(_none);
+}
