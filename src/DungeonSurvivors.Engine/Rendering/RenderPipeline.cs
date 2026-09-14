@@ -14,6 +14,9 @@ internal sealed class RenderPipeline
     private readonly IWindow _window;
     private readonly RenderFrameExecutor _executor;
 
+    //Reuse Frame
+    private readonly RenderFrame _frame = new();
+
     internal RenderPipeline(IWindow window, IRenderer renderer, IEnumerable<IRenderSystem> systems)
     {
         _window = window;
@@ -23,7 +26,9 @@ internal sealed class RenderPipeline
 
     internal void Render(GameWorld gameWorld)
     {
-        var context = new RenderPipelineContext(gameWorld, _window.Info);
+        _frame.Reset();
+
+        var context = new RenderPipelineContext(gameWorld, _window.Info, _frame);
 
         BuildViews(context);
         CollectRenderCommands(context);
@@ -70,11 +75,12 @@ internal sealed class RenderPipeline
     {
         internal RenderPipelineContext(
             GameWorld gameWorld,
-            in WindowInfo outputInfo)
+            in WindowInfo outputInfo,
+            RenderFrame frame)
         {
             GameWorld = gameWorld;
             OutputInfo = outputInfo;
-            Frame = new RenderFrame();
+            Frame = frame;
         }
 
         internal GameWorld GameWorld { get; }

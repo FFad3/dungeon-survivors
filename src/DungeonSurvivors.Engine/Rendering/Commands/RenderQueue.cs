@@ -1,11 +1,17 @@
+using System.Runtime.InteropServices;
+
 namespace DungeonSurvivors.Engine.Rendering.Commands;
 
-//TODO: Check allocation think about render stop like array with 0 stop for commands in layer 0 
+//TODO: think about render stop like array with 0 stop for commands in layer 0
 internal sealed class RenderQueue : IRenderQueue
 {
+    private const int InitialCapacity = 1024;
+
     private readonly Dictionary<Type, IRenderCommandBuffer> _commandBuffers = [];
     private readonly Dictionary<int, List<RenderCommandRef>> _commandsByLayer = new();
-    private RenderCommandRef[][] _buckets = [];
+    
+    private readonly List<List<RenderCommandRef>> _orderedLayers = new();
+    private bool _layersDirty;
 
     public void Enqueue<TCommand>(in TCommand command, int drawOrder = 0) where TCommand : struct, IRenderCommand
     {
@@ -21,11 +27,12 @@ internal sealed class RenderQueue : IRenderQueue
 
     internal void Execute(IRenderer renderer)
     {
-        for (int i = 0; i < _buckets.Length; i++)
+        for (var i = 0; i < _orderedLayers.Count; i++)
         {
-            var bucket = _buckets[i];
-            for (int j = 0; j < bucket.Length; j++)
-                bucket[j].Execute(renderer);
+            var commands = CollectionsMarshal.AsSpan(_orderedLayers[i]);
+
+            for (var j = 0; j < commands.Length; j++)
+                commands[j].Execute(renderer);
         }
     }
 
@@ -34,8 +41,9 @@ internal sealed class RenderQueue : IRenderQueue
         if (_commandsByLayer.TryGetValue(layer, out var commandRefs))
             return commandRefs;
 
-        var items = new List<RenderCommandRef>();
+        var items = new List<RenderCommandRef>(InitialCapacity);
         _commandsByLayer.Add(layer, items);
+        _layersDirty = true;
 
         return items;
     }
@@ -45,7 +53,7 @@ internal sealed class RenderQueue : IRenderQueue
         if (_commandBuffers.TryGetValue(typeof(TCommand), out var untypedBuffer))
             return (RenderCommandBuffer<TCommand>)untypedBuffer;
 
-        var buffer = new RenderCommandBuffer<TCommand>();
+        var buffer = new RenderCommandBuffer<TCommand>(InitialCapacity);
 
         _commandBuffers.Add(typeof(TCommand), buffer);
 
@@ -54,6 +62,23 @@ internal sealed class RenderQueue : IRenderQueue
 
     internal void Prepare()
     {
-        _buckets = _commandsByLayer.OrderBy(kvp => kvp.Key).Select(kvp => kvp.Value.ToArray()).ToArray();
+        if (!_layersDirty)
+            return;
+
+        _orderedLayers.Clear();
+
+        foreach (var layer in _commandsByLayer.OrderBy(pair => pair.Key))
+            _orderedLayers.Add(layer.Value);
+
+        _layersDirty = false;
+    }
+    
+    internal void Reset()
+    {
+        foreach (var buffer in _commandBuffers.Values)
+            buffer.Clear();
+
+        foreach (var layer in _commandsByLayer.Values)
+            layer.Clear();
     }
 }

@@ -21,4 +21,10 @@ internal sealed class RenderFrame
         _views.Sort();
         Commands.Prepare();
     }
+    
+    internal void Reset()
+    {
+        _views.Clear();
+        Commands.Reset();
+    }
 }

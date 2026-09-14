@@ -9,8 +9,13 @@ internal interface IRenderCommandBuffer
 internal sealed class RenderCommandBuffer<TCommand> : IRenderCommandBuffer
     where TCommand : struct, IRenderCommand
 {
-    private readonly List<TCommand> _commands = new();
+    private readonly List<TCommand> _commands;
     internal int Count => _commands.Count;
+
+    internal RenderCommandBuffer(int initialCapacity = 0)
+    {
+        _commands = new List<TCommand>(initialCapacity);
+    }
 
     internal void Add(in TCommand command) => _commands.Add(command);
 
