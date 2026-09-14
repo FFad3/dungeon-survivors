@@ -13,6 +13,11 @@ internal sealed class RenderQueue : IRenderQueue
     private readonly List<List<RenderCommandRef>> _orderedLayers = new();
     private bool _layersDirty;
 
+    // Systems write long runs of commands into the same layer, so remembering the
+    // last one resolved turns the per-command lookup into an int compare.
+    private int _lastLayer = int.MinValue;
+    private List<RenderCommandRef>? _lastLayerCommands;
+
     public void Enqueue<TCommand>(in TCommand command, int drawOrder = 0) where TCommand : struct, IRenderCommand
     {
         var buffer = GetOrCreateBuffer<TCommand>();
@@ -38,14 +43,21 @@ internal sealed class RenderQueue : IRenderQueue
 
     internal List<RenderCommandRef> GetOrCreateLayer(int layer)
     {
-        if (_commandsByLayer.TryGetValue(layer, out var commandRefs))
-            return commandRefs;
+        if (layer == _lastLayer)
+            return _lastLayerCommands!;
 
-        var items = new List<RenderCommandRef>(InitialCapacity);
-        _commandsByLayer.Add(layer, items);
-        _layersDirty = true;
+        if (!_commandsByLayer.TryGetValue(layer, out var commandRefs))
+        {
+            commandRefs = new List<RenderCommandRef>(InitialCapacity);
+            _commandsByLayer.Add(layer, commandRefs);
+            _layersDirty = true;
+        }
 
-        return items;
+        // The list instances outlive Reset, so the memo stays valid between frames.
+        _lastLayer = layer;
+        _lastLayerCommands = commandRefs;
+
+        return commandRefs;
     }
 
     private RenderCommandBuffer<TCommand> GetOrCreateBuffer<TCommand>() where TCommand : struct, IRenderCommand
