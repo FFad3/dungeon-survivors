@@ -63,10 +63,12 @@ public class World
         var source = _archetypes.Get(location.ArchetypeId);
         var componentId = _components.GetId<T>();
 
+        // Already in this archetype: overwrite in place, there is nothing to migrate.
         if (source.Has(componentId))
         {
             var column = source.GetComponents<T>(componentId);
             column.Get(location.Row) = component;
+            return;
         }
 
         var signature = source.Signature.With(componentId);
@@ -75,7 +77,7 @@ public class World
         //Copy
         var destinationRow = destination.Add(entity);
         source.CopyRowTo(location.Row, destination, destinationRow);
-        destination.GetComponents<T>(componentId).Get(location.Row) = component;
+        destination.GetComponents<T>(componentId).Get(destinationRow) = component;
 
         var moved = source.Erase(location.Row, out var movedEntity);
 
@@ -91,7 +93,7 @@ public class World
         var source = _archetypes.Get(location.ArchetypeId);
         var componentId = _components.GetId<T>();
 
-        if (source.Has(componentId))
+        if (!source.Has(componentId))
             return false;
 
         var signature = source.Signature.Without(componentId);

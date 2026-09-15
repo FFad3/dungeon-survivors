@@ -5,6 +5,7 @@ using DungeonSurvivors.Engine.Core;
 using DungeonSurvivors.Engine.ECS.Entities;
 using DungeonSurvivors.Engine.Inputs.Snapshots;
 using DungeonSurvivors.Engine.Platform.Raylib;
+using DungeonSurvivors.Engine.Physics;
 using DungeonSurvivors.Engine.Platform.Raylib.RaylibInput;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Circles;
@@ -36,6 +37,8 @@ var host = Engine.Create(window, renderer, inputDevice, assets, systems =>
     systems.Add(new MovementSystem(), UpdateStage.Update);
     systems.Add(new SpawningSystem(), UpdateStage.Update);
     systems.Add(new BallSystem(), UpdateStage.Update);
+    // Collision runs last: it works on where everything actually ended up this frame.
+    systems.Add(new CollisionSystem(), UpdateStage.Update);
     // systems.Add(new ExampleSceneSystem(), UpdateStage.Update);
     // systems.Add(new SpriteAnimationSystem(), UpdateStage.Update);
 });

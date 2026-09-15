@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Numerics;
 using DungeonSurvivors.Engine.GameWorlds;
+using DungeonSurvivors.Engine.Physics;
 using DungeonSurvivors.Engine.Rendering.Cameras;
 using DungeonSurvivors.Engine.Rendering.Primitives.Rectangles;
 using DungeonSurvivors.Engine.Systems;
@@ -15,7 +16,8 @@ public sealed class SpawningSystem : ISystem
     private const float MinSize = 5f;
     private const float MaxSize = 5f;
     private float _current = Tick;
-    private const int MaxCount = 200_000;
+    private const int MaxCount = 500;
+    private Vector2 _spread;
     private int _count = 0;
     private bool _initialized = false;
 
@@ -25,6 +27,8 @@ public sealed class SpawningSystem : ISystem
             return;
 
         SpawnCamera(context.GameWorld);
+
+        _spread = new Vector2(context.WindowInfo.Width, context.WindowInfo.Height) * 0.5f;
 
         for (int i = 0; i < MaxCount; i++)
         {
@@ -71,11 +75,17 @@ public sealed class SpawningSystem : ISystem
             })
             .With(new Transform2D
             {
-                Position = Vector2.Zero
+                Position = new Vector2(
+                    Random.Shared.NextSingle() * 2f * _spread.X - _spread.X,
+                    Random.Shared.NextSingle() * 2f * _spread.Y - _spread.Y)
             })
             .With(new Velocity2D()
             {
                 Value = new Vector2(Random.Shared.Next(-90, 90), Random.Shared.Next(-90, 90))
+            })
+            .With(new Collider2D
+            {
+                Radius = size * 0.5f
             })
             .With(new BallTag())
             .Build();

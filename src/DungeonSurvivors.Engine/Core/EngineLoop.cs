@@ -1,4 +1,5 @@
 using DungeonSurvivors.Engine.Assets;
+using DungeonSurvivors.Engine.Events;
 using DungeonSurvivors.Engine.GameWorlds;
 using DungeonSurvivors.Engine.Inputs;
 using DungeonSurvivors.Engine.Rendering;
@@ -35,6 +36,7 @@ internal sealed class EngineLoop : IEngineLoop
     private readonly GameWorld _gameWorld;
     private readonly IAssetManager _assets;
     private readonly ISystemScheduler _systems;
+    private readonly EventStore _events = new();
 
     private readonly RenderPipeline _renderPipeline;
     private float _accumulator;
@@ -126,6 +128,8 @@ internal sealed class EngineLoop : IEngineLoop
         // Update / LateUpdate — variable cadence, once per frame.
         RunStage(UpdateStage.Update, deltaTime);
         RunStage(UpdateStage.LateUpdate, deltaTime);
+        
+        _events.Commit();
 
         // Audio is an output subsystem like rendering: pumped once per frame,
         // at variable cadence, after gameplay has settled the world. This keeps
@@ -146,6 +150,7 @@ internal sealed class EngineLoop : IEngineLoop
         var context = new SystemUpdateContext(
             _gameWorld,
             _assets,
+            _events,
             _input.Current,
             deltaTime,
             _window.Info
